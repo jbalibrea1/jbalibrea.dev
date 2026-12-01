@@ -2,6 +2,24 @@ import type { Github } from '@/interfaces/Github';
 
 export const githubProjects: Github[] = [
   {
+    title: 'Reservas & Esperas',
+    repoUrl: 'https://github.com/jbalibrea1/reservas-esperas',
+    publicUrl: 'https://reservas.jbalibrea.dev',
+    pinned: true,
+    description:
+      '📅 Reserva de citas y lista de espera inteligente para peluquerías y barberías. Mobile-first, reserva sin registro, enlace anti no-show, panel de administración y PWA.',
+    tags: ['React', 'TypeScript', 'Elysia', 'PostgreSQL', 'Drizzle', 'Tailwind', 'shadcn'],
+  },
+  {
+    title: 'Falta Uno (padel-community)',
+    repoUrl: 'https://github.com/jbalibrea1/padel-community',
+    publicUrl: 'https://padel-pre.jbalibrea.dev/',
+    pinned: true,
+    description:
+      '🎾 Plataforma para organizar partidos de pádel entre amigos: grupos, invitaciones, inscripción con lista de espera y elección de plaza en la pista.',
+    tags: ['TanStack Start', 'React', 'TypeScript', 'PostgreSQL', 'Drizzle', 'Supabase', 'shadcn'],
+  },
+  {
     title: 'shortener generator',
     repoUrl: 'https://github.com/jbalibrea1/shortener',
     publicUrl: 'https://sh.jbalibrea.dev',
