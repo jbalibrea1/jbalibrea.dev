@@ -8,7 +8,15 @@ export const githubProjects: Github[] = [
     pinned: true,
     description:
       '📅 Reserva de citas y lista de espera inteligente para peluquerías y barberías. Mobile-first, reserva sin registro, enlace anti no-show, panel de administración y PWA.',
-    tags: ['React', 'TypeScript', 'Elysia', 'PostgreSQL', 'Drizzle', 'Tailwind', 'shadcn'],
+    tags: [
+      'React',
+      'TypeScript',
+      'Elysia',
+      'PostgreSQL',
+      'Drizzle',
+      'Tailwind',
+      'shadcn',
+    ],
   },
   {
     title: 'Falta Uno (padel-community)',
@@ -17,7 +25,15 @@ export const githubProjects: Github[] = [
     pinned: true,
     description:
       '🎾 Plataforma para organizar partidos de pádel entre amigos: grupos, invitaciones, inscripción con lista de espera y elección de plaza en la pista.',
-    tags: ['TanStack Start', 'React', 'TypeScript', 'PostgreSQL', 'Drizzle', 'Supabase', 'shadcn'],
+    tags: [
+      'TanStack Start',
+      'React',
+      'TypeScript',
+      'PostgreSQL',
+      'Drizzle',
+      'Supabase',
+      'shadcn',
+    ],
   },
   {
     title: 'shortener generator',
