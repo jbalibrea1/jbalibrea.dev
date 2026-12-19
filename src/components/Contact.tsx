@@ -141,27 +141,57 @@ export default function Contact({
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4" id="contact-form">
-      <input
-        placeholder="Tu nombre"
-        type="text"
-        name="name"
-        autoComplete="off"
-        required
-      />
-      <input
-        placeholder="Tu email"
-        type="email"
-        name="email"
-        autoComplete="email"
-        required
-      />
-      <textarea
-        placeholder="Redacta tu mensaje aquí"
-        name="message"
-        required
-        className="min-h-[150px] max-h-[250px] h-min "
-      />
+    <form onSubmit={submit} className="flex flex-col gap-5" id="contact-form">
+      <div className="space-y-1.5">
+        <label
+          htmlFor="contact-name"
+          className="block font-mono text-xs uppercase tracking-wider text-text-subtle"
+        >
+          Nombre
+        </label>
+        <input
+          id="contact-name"
+          placeholder="Tu nombre"
+          type="text"
+          name="name"
+          autoComplete="name"
+          required
+          className="w-full rounded-xl border border-border-color bg-bg-color px-4 py-2.5 text-sm text-text-color placeholder:text-text-subtle transition focus:border-accent focus:outline-hidden focus:ring-2 focus:ring-accent/20"
+        />
+      </div>
+      <div className="space-y-1.5">
+        <label
+          htmlFor="contact-email"
+          className="block font-mono text-xs uppercase tracking-wider text-text-subtle"
+        >
+          Email
+        </label>
+        <input
+          id="contact-email"
+          placeholder="tu@email.com"
+          type="email"
+          name="email"
+          autoComplete="email"
+          required
+          className="w-full rounded-xl border border-border-color bg-bg-color px-4 py-2.5 text-sm text-text-color placeholder:text-text-subtle transition focus:border-accent focus:outline-hidden focus:ring-2 focus:ring-accent/20"
+        />
+      </div>
+      <div className="space-y-1.5">
+        <label
+          htmlFor="contact-message"
+          className="block font-mono text-xs uppercase tracking-wider text-text-subtle"
+        >
+          Mensaje
+        </label>
+        <textarea
+          id="contact-message"
+          placeholder="Cuéntame en qué te puedo ayudar…"
+          name="message"
+          required
+          rows={5}
+          className="min-h-[140px] max-h-[280px] w-full resize-y rounded-xl border border-border-color bg-bg-color px-4 py-2.5 text-sm text-text-color placeholder:text-text-subtle transition focus:border-accent focus:outline-hidden focus:ring-2 focus:ring-accent/20"
+        />
+      </div>
       <input
         type="checkbox"
         name="botcheck"
@@ -174,31 +204,40 @@ export default function Contact({
       <button
         type="submit"
         disabled={loading}
-        className="flex items-center justify-center gap-2 px-4"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent-bg px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {loading && (
           <svg
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
-            viewBox="-1 0 24 24"
-            className="w-6 h-6 text-blue-500 animate-[spin_2s_ease-in-out_infinite]"
+            viewBox="0 0 24 24"
+            className="size-4 animate-spin"
+            aria-hidden="true"
           >
+            <circle
+              className="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              strokeWidth="4"
+            />
             <path
-              fill="#758CA3"
-              fillRule="evenodd"
-              clipRule="evenodd"
-              d="M9.5 2c0-2 3-2 3 0v5c0 2-3 2-3 0V2zm0 15c0-2 3-2 3 0v5c0 2-3 2-3 0v-5zm9.41-11.299c1.732-1 3.232 1.598 1.5 2.598l-4.33 2.5c-1.732 1-3.232-1.598-1.5-2.598l4.33-2.5zm-12.99 7.5c1.732-1 3.232 1.598 1.5 2.598l-4.33 2.5c-1.732 1-3.232-1.598-1.5-2.598l4.33-2.5zM1.59 8.299c-1.732-1-.232-3.598 1.5-2.598l4.33 2.5c1.732 1 .232 3.598-1.5 2.598l-4.33-2.5zm12.99 7.5c-1.732-1-.232-3.598 1.5-2.598l4.33 2.5c1.732 1 .232 3.598-1.5 2.598l-4.33-2.5z"
+              className="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
             />
           </svg>
         )}
-        {loading ? 'Enviando...' : 'Enviar'}
+        {loading ? 'Enviando…' : 'Enviar mensaje'}
       </button>
       {responseMessage.text && (
         <p
-          className={`mt-4 rounded-lg px-4 py-3 text-sm border ${
+          role="status"
+          className={`rounded-xl border px-4 py-3 text-sm ${
             responseMessage.isError
-              ? 'bg-red-100 text-red-800 border-red-300'
-              : 'bg-green-100 text-green-800 border-green-300'
+              ? 'border-red-300 bg-red-50 text-red-800 dark:border-red-800/60 dark:bg-red-950/60 dark:text-red-200'
+              : 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-200'
           }`}
         >
           {responseMessage.text}

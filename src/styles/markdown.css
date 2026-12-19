@@ -43,16 +43,17 @@
   }
 
   .astro-code {
-    margin-top: 0.5rem;
-    margin-bottom: 0.5rem;
-    border-radius: 0.5rem;
-    margin: 0;
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid oklch(var(--theme-border));
     padding-inline: 0 !important;
-    background-color: oklch(var(--theme-muted)) !important;
+    background-color: oklch(var(--theme-surface)) !important;
+    overflow: hidden;
     & pre {
       margin: 0 !important;
       padding-inline: 0 !important;
-      overflow-x: scroll;
+      overflow-x: auto;
       background: none;
       background-color: transparent !important;
       & code {
@@ -71,7 +72,7 @@
           content: '';
           display: block;
           z-index: 1;
-          background-color: oklch(var(--theme-muted)) !important;
+          background-color: oklch(var(--theme-surface)) !important;
         }
         & .line {
           padding-inline-end: 2rem;
@@ -83,14 +84,13 @@
             counter-increment: step;
             inset-inline-start: 0;
             justify-content: end;
-            background-color: oklch(var(--theme-muted));
+            background-color: oklch(var(--theme-surface));
             display: inline-flex;
             width: 2rem;
             padding-inline-end: 0.75rem;
             box-sizing: content-box;
             z-index: 2;
-            color: oklch(255 168 197);
-            @apply backdrop-blur-xs text-accent;
+            color: oklch(var(--theme-text-subtle));
           }
           &:last-child:empty,
           &:last-child:has(> span:empty:only-child) {
@@ -151,12 +151,18 @@
         }
       }
     }
-    &:hover {
+    &:hover,
+    &:focus-within {
       button.copy {
         opacity: 1;
       }
       .language {
         opacity: 0;
+      }
+    }
+    @media (hover: none) {
+      button.copy {
+        opacity: 1;
       }
     }
 
@@ -244,7 +250,6 @@
 
   /* Tip */
   .admonition-tip {
-    --at-apply: 'border-tip!';
     @apply !border-green-600 dark:!border-green-400;
   }
   .admonition-tip .admonition-title {
@@ -269,7 +274,6 @@
 
   /* Warning */
   .admonition-warning {
-    --at-apply: 'border-warning!';
     @apply !border-yellow-600 dark:!border-yellow-400;
   }
   .admonition-warning .admonition-title {

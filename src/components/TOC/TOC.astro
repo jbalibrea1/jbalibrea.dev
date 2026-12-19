@@ -16,8 +16,8 @@ const toc = generateToc(headings);
 ---
 
 <toc-heading class={className} {...props}>
-  <h2 class="font-semibold text-sm">TABLA DE CONTENIDOS</h2>
-  <ul class="mt-4 text-card-foreground">
+  <h2 class="eyebrow">Tabla de contenidos</h2>
+  <ul class="mt-4 text-sm text-text-muted">
     {toc.map((heading) => (
       <TOCHeading heading={heading} />
     ))}

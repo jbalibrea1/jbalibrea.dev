@@ -1,7 +1,7 @@
 ---
-import MediumZoom from '@components/MediumZoom.astro';
 import { SITE } from '@config';
 import BlogLayout from '@layouts/BlogLayout.astro';
+import Icon from '@components/Icon.astro';
 import getSortedPosts from '@utils/getSortedPosts';
 import { getCollection } from 'astro:content';
 
@@ -11,26 +11,24 @@ const page1Posts = sortedPosts.slice(0, SITE.postsPerPage);
 ---
 
 <BlogLayout data={page1Posts}>
-  <div class="space-y-4">
-    {sortedPosts.length > SITE.postsPerPage && (
-      <div>
-        <a
-          href="/blog/page/2"
-          class="text-accent hover:text-accent-2 transition-colors"
-        >
-          Ver más posts →
-        </a>
-      </div>
-    )}
-    <div>
+  <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border-color/70 pt-6">
+    {sortedPosts.length > SITE.postsPerPage ? (
       <a
-        href="/blog/archive"
-        class="text-accent hover:text-accent-2 transition-colors"
+        href="/blog/page/2"
+        class="inline-flex items-center gap-2 rounded-xl border border-border-color bg-surface px-4 py-2 text-sm font-medium text-text-color transition-colors hover:border-accent/40 hover:text-accent"
       >
-        Ver todos los posts archivados →
+        Ver más posts
+        <Icon name="arrow-right" class="size-4" />
       </a>
-    </div>
+    ) : (
+      <span />
+    )}
+    <a
+      href="/blog/archive"
+      class="inline-flex items-center gap-1.5 text-sm font-medium text-text-muted transition-colors hover:text-accent"
+    >
+      Ver archivo completo
+      <Icon name="arrow-right" class="size-4" />
+    </a>
   </div>
 </BlogLayout>
-
-<MediumZoom />

@@ -1,6 +1,6 @@
 export interface Github {
   title: string;
-  repoUrl: string;
+  repoUrl?: string;
   publicUrl?: string;
   pinned?: boolean;
   description: string;
