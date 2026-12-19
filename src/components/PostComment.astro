@@ -1,0 +1,94 @@
+---
+import { GISCUS } from '@/constants';
+---
+
+<section
+  id="comments"
+  class="mt-12 border-t border-border-color/70 pt-10"
+  aria-label="Comentarios"
+  data-giscus={JSON.stringify(GISCUS)}
+></section>
+
+<script>
+  import type { GiscusConfig } from '@/constants';
+
+  let themeObserver: MutationObserver | null = null;
+  let io: IntersectionObserver | null = null;
+
+  const getTheme = () =>
+    document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+
+  function syncTheme() {
+    const iframe = document.querySelector<HTMLIFrameElement>(
+      'iframe.giscus-frame',
+    );
+    iframe?.contentWindow?.postMessage(
+      { giscus: { setConfig: { theme: getTheme() } } },
+      'https://giscus.app',
+    );
+  }
+
+  function mountGiscus(container: HTMLElement) {
+    if (container.dataset.mounted === 'true') return;
+    const raw = container.dataset.giscus;
+    if (!raw) return;
+    container.dataset.mounted = 'true';
+
+    const cfg = JSON.parse(raw) as GiscusConfig;
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.setAttribute('data-repo', cfg.repo);
+    script.setAttribute('data-repo-id', cfg.repoId);
+    script.setAttribute('data-category', cfg.category);
+    script.setAttribute('data-category-id', cfg.categoryId);
+    script.setAttribute('data-mapping', cfg.mapping);
+    script.setAttribute('data-strict', '0');
+    script.setAttribute('data-reactions-enabled', cfg.reactionsEnabled);
+    script.setAttribute('data-emit-metadata', cfg.emitMetadata);
+    script.setAttribute('data-input-position', cfg.inputPosition);
+    script.setAttribute('data-theme', getTheme());
+    script.setAttribute('data-lang', cfg.lang);
+    script.setAttribute('data-loading', cfg.loading);
+    container.appendChild(script);
+  }
+
+  function cleanup() {
+    themeObserver?.disconnect();
+    themeObserver = null;
+    io?.disconnect();
+    io = null;
+  }
+
+  document.addEventListener('astro:before-swap', cleanup);
+
+  document.addEventListener('astro:page-load', () => {
+    cleanup();
+    const container = document.getElementById('comments');
+    if (!container) return;
+
+    themeObserver = new MutationObserver(syncTheme);
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+
+    if (!('IntersectionObserver' in window)) {
+      mountGiscus(container);
+      return;
+    }
+
+    io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          mountGiscus(container);
+          io?.disconnect();
+          io = null;
+        }
+      },
+      { rootMargin: '250px' },
+    );
+    io.observe(container);
+  });
+</script>

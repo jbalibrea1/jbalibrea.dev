@@ -1,10 +1,26 @@
 ---
+interface Props {
+  tag: string;
+  text?: 'xs' | 'sm' | 'base' | 'xl';
+  label?: string;
+}
+
 const { tag, text = 'xs', label } = Astro.props;
+
+const sizeClasses: Record<NonNullable<Props['text']>, string> = {
+  xs: 'text-[11px] px-2.5 py-0.5',
+  sm: 'text-xs px-3 py-1',
+  base: 'text-sm px-3.5 py-1',
+  xl: 'text-base sm:text-lg px-4 py-1.5',
+};
 ---
 
 <a
   href={`/blog/tags/${tag}`}
-  class=`text-${text} font-medium bg-muted text-accent-2 hover:text-accent-2 px-2 py-1 rounded-md transition duration-300 ease-in-out hover:scale-[1.05] shadow-sm shadow-accent-2/40`
+  class:list={[
+    'inline-flex items-center rounded-full border border-border-color/70 bg-surface-2 font-mono text-text-muted transition-colors hover:border-accent/40 hover:bg-accent/10 hover:text-accent',
+    sizeClasses[text],
+  ]}
 >
-  {label ? label : `#${tag}`}
+  {label ?? `#${tag}`}
 </a>

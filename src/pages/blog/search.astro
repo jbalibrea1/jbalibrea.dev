@@ -1,4 +1,5 @@
 ---
+import Icon from '@/components/Icon.astro';
 import BaseLayout from '@layouts/BaseLayout.astro';
 ---
 
@@ -6,12 +7,22 @@ import BaseLayout from '@layouts/BaseLayout.astro';
   title="Buscar en el blog"
   description="Busca entre los artículos del blog de Jorge Balibrea sobre desarrollo web, Linux y herramientas para desarrolladores."
 >
-  <main id="main-content">
-    <h1 class="title">
-      Buscar en el <span class="title-bold">blog</span>
-    </h1>
+  <main id="main-content" class="pb-16">
+    <header class="mb-8 space-y-3 border-b border-border-color/70 pb-8">
+      <a
+        href="/blog"
+        class="inline-flex items-center gap-1.5 font-mono text-xs text-text-muted transition-colors hover:text-accent"
+      >
+        <Icon name="chevron-left" class="size-3.5" />
+        <span>Volver al blog</span>
+      </a>
+      <p class="eyebrow">Buscador</p>
+      <h1 class="title">
+        Buscar en el <span class="title-bold">blog</span>
+      </h1>
+    </header>
 
-    <div id="search" class="mt-4">
+    <div id="search">
       <label for="search-input" class="sr-only">
         Buscar en el blog
       </label>
@@ -20,15 +31,17 @@ import BaseLayout from '@layouts/BaseLayout.astro';
         type="search"
         placeholder="Buscar en los artículos…"
         autocomplete="off"
-        class="w-full rounded-xl border border-muted bg-bg-color-2/50 px-4 py-3 text-base outline-none transition focus:border-accent-2 focus:ring-2 focus:ring-accent-2/30"
+        class="w-full rounded-xl border border-border-color bg-surface px-4 py-3 text-base text-text-color placeholder:text-text-subtle outline-hidden transition focus:border-accent-2 focus:ring-2 focus:ring-accent-2/25"
       />
       <p
         id="search-status"
-        class="mt-3 min-h-6 text-sm text-text-color/70"
+        class="mt-3 min-h-6 font-mono text-xs text-text-subtle"
         role="status"
       ></p>
       <ol id="search-results" class="mt-4 space-y-4"></ol>
-      <noscript>El buscador necesita JavaScript.</noscript>
+      <noscript class="text-sm text-text-muted">
+        El buscador necesita JavaScript.
+      </noscript>
     </div>
   </main>
 </BaseLayout>
@@ -44,7 +57,6 @@ import BaseLayout from '@layouts/BaseLayout.astro';
 </style>
 
 <script>
-  // El índice (dist/pagefind) lo genera `pagefind` después del build.
   interface SubResult {
     title: string;
     url: string;
@@ -74,7 +86,6 @@ import BaseLayout from '@layouts/BaseLayout.astro';
 
   async function loadPagefind(): Promise<PagefindApi> {
     if (pagefind) return pagefind;
-    // Ruta en una variable: no existe en tiempo de build, solo tras `pagefind`
     const url = '/pagefind/pagefind.js';
     pagefind = (await import(/* @vite-ignore */ url)) as PagefindApi;
     return pagefind;
@@ -94,31 +105,25 @@ import BaseLayout from '@layouts/BaseLayout.astro';
   function renderResult(data: ResultData): HTMLElement {
     const card = el(
       'li',
-      'group relative rounded-xl border border-muted bg-bg-color-2/40 p-4 transition hover:border-accent-2/60 hover:bg-muted/60',
+      'group relative rounded-2xl border border-border-color bg-surface/70 p-5 transition hover:border-accent/40 hover:bg-surface',
     );
 
-    // Enlace principal: se extiende a toda la tarjeta (::after) para que todo
-    // el bloque sea clicable, incluido el extracto.
-    const heading = el('h2', 'text-xl font-bold tracking-tight');
+    const heading = el('h2', 'font-title text-xl font-bold tracking-tight');
     const link = el(
       'a',
-      "ms-0 text-accent after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-accent-2",
+      "text-text-color transition-colors group-hover:text-accent after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-accent-2",
       data.meta.title ?? data.url,
     );
     link.href = data.url;
     heading.append(link);
     card.append(heading);
 
-    // Secciones concretas del artículo donde aparece la búsqueda
     const subs = data.sub_results
       .filter((sub) => sub.url !== data.url)
       .slice(0, MAX_SUB_RESULTS);
 
-    // Extracto general solo si no hay secciones a las que ir (si las hay, repetiría
-    // casi el mismo texto que la primera). HTML generado por Pagefind a partir de
-    // nuestro propio contenido: solo texto escapado y etiquetas <mark>.
     if (subs.length === 0) {
-      const excerpt = el('p', 'mt-2 text-sm text-text-color/80');
+      const excerpt = el('p', 'mt-2 text-sm text-text-muted');
       excerpt.innerHTML = data.excerpt;
       card.append(excerpt);
     }
@@ -126,7 +131,7 @@ import BaseLayout from '@layouts/BaseLayout.astro';
     if (subs.length > 0) {
       const list = el(
         'ul',
-        'relative z-10 mt-3 space-y-2 border-t border-muted pt-3',
+        'relative z-10 mt-3 space-y-2 border-t border-border-color/60 pt-3',
       );
       for (const sub of subs) {
         const item = el('li', '');
@@ -136,7 +141,7 @@ import BaseLayout from '@layouts/BaseLayout.astro';
           `→ ${sub.title}`,
         );
         subLink.href = sub.url;
-        const subExcerpt = el('p', 'mt-0.5 text-xs text-text-color/70');
+        const subExcerpt = el('p', 'mt-0.5 text-xs text-text-muted');
         subExcerpt.innerHTML = sub.excerpt;
         item.append(subLink, subExcerpt);
         list.append(item);
@@ -160,7 +165,7 @@ import BaseLayout from '@layouts/BaseLayout.astro';
 
     const api = await loadPagefind();
     const response = await api.debouncedSearch(term, {}, 250);
-    if (response === null) return; // llegó una búsqueda más reciente
+    if (response === null) return;
 
     const found = response.results.length;
     status.textContent =
@@ -198,7 +203,6 @@ import BaseLayout from '@layouts/BaseLayout.astro';
     };
     input.addEventListener('input', search);
 
-    // /blog/search/?q=texto abre la búsqueda ya hecha
     const initial = new URLSearchParams(window.location.search).get('q');
     if (initial) {
       input.value = initial;

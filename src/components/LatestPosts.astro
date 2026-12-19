@@ -1,0 +1,69 @@
+---
+import { formattedDate } from '@utils/formattedDateTime';
+import { getMinutesRead } from '@utils/getMinutesRead';
+import getSortedPosts from '@utils/getSortedPosts';
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import ButtonWithArrow from './ButtonWithArrow.astro';
+
+const posts = await getCollection('posts');
+const latestPosts = getSortedPosts(posts).slice(0, 3);
+const minutesRead = await Promise.all(latestPosts.map(getMinutesRead));
+---
+
+<section id="ultimos-articulos" class="reveal scroll-mt-24">
+  <div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div class="space-y-1.5">
+      <p class="eyebrow">02 // Blog</p>
+      <h2 class="font-title text-3xl font-bold tracking-tight text-text-color sm:text-4xl">
+        Últimos artículos
+      </h2>
+      <p class="max-w-xl text-sm text-text-muted sm:text-base">
+        Guías prácticas y notas sobre desarrollo web, Linux y herramientas.
+      </p>
+    </div>
+    <ButtonWithArrow href="/blog" text="Ver todos los artículos" />
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+    {latestPosts.map(({ slug, data }, i) => (
+      <article class="group relative flex flex-col overflow-hidden rounded-2xl border border-border-color bg-surface/70 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:bg-surface hover:shadow-md">
+        <a href={`/blog/${slug}`} class="flex h-full flex-col">
+          <div class="overflow-hidden border-b border-border-color/60 bg-surface-2">
+            <Image
+              src={data.image.url}
+              alt={data.image.alt}
+              width={640}
+              class="aspect-16/10 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              loading="lazy"
+            />
+          </div>
+          <div class="flex flex-1 flex-col p-5">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] text-text-subtle tabular-nums">
+              <time datetime={data.pubDateTime.toISOString()}>
+                {formattedDate(data.pubDateTime)}
+              </time>
+              <span aria-hidden="true">·</span>
+              <span>{minutesRead[i]}</span>
+            </div>
+            <h3 class="mt-2.5 line-clamp-2 font-title text-lg font-bold leading-snug tracking-tight text-text-color transition-colors group-hover:text-accent">
+              {data.title}
+            </h3>
+            <p class="mt-2 line-clamp-2 flex-1 text-sm leading-relaxed text-text-muted">
+              {data.description}
+            </p>
+            {data.tags.length > 0 && (
+              <div class="mt-4 flex flex-wrap gap-1.5 border-t border-border-color/50 pt-3">
+                {data.tags.slice(0, 2).map((tag) => (
+                  <span class="rounded-full border border-border-color/70 bg-surface-2 px-2 py-0.5 font-mono text-[11px] text-text-muted">
+                    #{tag}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        </a>
+      </article>
+    ))}
+  </div>
+</section>

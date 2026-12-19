@@ -1,19 +1,47 @@
 ---
+import Icon from './Icon.astro';
+
 const currentYear = new Date().getFullYear();
 ---
 
-<footer class="flex flex-col sm:flex-row justify-between items-center text-gray-900 dark:text-white py-4 pt-12 text-base min-w-full gap-2 font-light tracking-wider px-8">
-  <div class="flex space-x-1">
-    <span> Jorge Balibrea - {currentYear}</span>
+<footer class="mt-20 border-t border-border-color/70">
+  <div class="site-container flex flex-col items-center justify-between gap-4 py-8 text-sm text-text-muted sm:flex-row">
+    <p class="font-mono text-xs sm:text-sm">
+      © {currentYear} Jorge Balibrea · Murcia, España
+    </p>
+    <div class="flex flex-wrap items-center justify-center gap-5">
+      <a
+        href="https://github.com/jbalibrea1"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 transition-colors hover:text-text-color"
+        aria-label="GitHub de Jorge Balibrea"
+      >
+        <Icon name="github" class="size-4" />
+        <span>GitHub</span>
+      </a>
+      <a
+        href="https://www.linkedin.com/in/jbalibrea/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 transition-colors hover:text-text-color"
+        aria-label="LinkedIn de Jorge Balibrea"
+      >
+        <Icon name="linkedin" class="size-4" />
+        <span>LinkedIn</span>
+      </a>
+      <a
+        href="/rss.xml"
+        class="inline-flex items-center gap-1.5 transition-colors hover:text-accent"
+        aria-label="Suscribirse al feed RSS del blog"
+      >
+        <Icon name="rss" class="size-4" />
+        <span>RSS</span>
+      </a>
+      <span class="hidden text-border-color sm:inline" aria-hidden="true">
+        |
+      </span>
+      <span class="text-xs text-text-subtle">Astro + Tailwind</span>
+    </div>
   </div>
-  <p class="flex items-center gap-x-4">
-    <a
-      href="/rss.xml"
-      class="hover:text-accent-2 transition-colors"
-      aria-label="Suscribirse al feed RSS del blog"
-    >
-      RSS
-    </a>
-    <span>Creado con Astro + Tailwind</span>
-  </p>
 </footer>

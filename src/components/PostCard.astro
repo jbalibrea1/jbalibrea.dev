@@ -1,38 +1,73 @@
 ---
-import Datetime from './DateTime';
-import Tag from './Tag.astro';
+import { formattedDate, isUpdated } from '@utils/formattedDateTime';
 import unifiedText from '@utils/unifiedText';
+import { Image } from 'astro:assets';
+import Tag from './Tag.astro';
+
 const { post, href, minutesRead } = Astro.props;
-const { title, pubDateTime, modDateTime, description, tags } = post;
+const { title, pubDateTime, modDateTime, description, tags, image } = post;
 const titleSlug = unifiedText(title);
+const updated = isUpdated(pubDateTime, modDateTime);
 ---
 
-<div class="grid grid-cols-[1fr] md:grid-cols-[1fr_auto] md:gap-x-8 gap-y-2 items-start group transition duration-300 ease-in-out">
-  <div>
-    <a href={href} class="group block transition duration-300 ease-in-out">
-      <h2
-        class="font-title decoration-dashed underline-offset-2 focus-visible:no-underline focus-visible:underline-offset-0 text-accent opacity-80 text-3xl md:text-4xl font-extrabold tracking-tighter box-decoration-slice group-hover:underline group-hover:opacity-100 group-hover:decoration-2 group-hover:decoration-accent-2 group-hover:scale-[1.005] transition duration-300 ease-in-out font-blogheadings"
-        transition:name={titleSlug}
-      >
-        {title}
-      </h2>
-      <p
-        class="text-base text-muted-foreground mt-3 group-hover:scale-[1.005] transition duration-300 ease-in-out"
-        transition:name={`desc-${description}`}
-      >
-        {description}
-      </p>
-    </a>
-  </div>
-  <div>
-    <div class="flex flex-wrap gap-2 md:max-w-40 justify-start md:justify-end mb-4">
-      {tags.map((tag: String) => (
-        <Tag tag={tag} />
-      ))}
+<div class="group relative grid grid-cols-1 gap-5 overflow-hidden rounded-2xl border border-border-color bg-surface/65 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:bg-surface hover:shadow-md sm:grid-cols-[240px_1fr] sm:p-5">
+  <a
+    href={href}
+    class="overflow-hidden rounded-xl border border-border-color/60 bg-surface-2"
+    tabindex="-1"
+    aria-hidden="true"
+  >
+    <Image
+      src={image.url}
+      alt={image.alt}
+      width={480}
+      class="aspect-16/10 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+      loading="lazy"
+    />
+  </a>
+
+  <div class="flex flex-col justify-between gap-4">
+    <div>
+      <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-text-subtle tabular-nums">
+        <time datetime={new Date(pubDateTime).toISOString()}>
+          {formattedDate(new Date(pubDateTime))}
+        </time>
+        {updated && modDateTime && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>Act. {formattedDate(new Date(modDateTime))}</span>
+          </>
+        )}
+        {minutesRead && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>{minutesRead}</span>
+          </>
+        )}
+      </div>
+
+      <a href={href} class="mt-2 block">
+        <h2
+          class="font-title text-xl font-bold leading-snug tracking-tight text-text-color transition-colors group-hover:text-accent sm:text-2xl"
+          transition:name={titleSlug}
+        >
+          {title}
+        </h2>
+        <p
+          class="mt-2 line-clamp-2 text-sm leading-relaxed text-text-muted sm:text-[15px]"
+          transition:name={`desc-${description}`}
+        >
+          {description}
+        </p>
+      </a>
     </div>
-    <Datetime pubDateTime={pubDateTime} modDateTime={modDateTime} />
-    {minutesRead && (
-      <p class="mt-1 text-xs italic opacity-80 md:text-right">{minutesRead}</p>
+
+    {tags.length > 0 && (
+      <div class="flex flex-wrap gap-1.5">
+        {tags.map((tag: string) => (
+          <Tag tag={tag} text="xs" />
+        ))}
+      </div>
     )}
   </div>
 </div>

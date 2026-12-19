@@ -1,21 +1,21 @@
 ---
+import Icon from '@/components/Icon.astro';
 import PostCard from '@/components/PostCard.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Button from '@components/Button.astro';
 import { getMinutesRead } from '@utils/getMinutesRead';
 import getSortedPosts from '@utils/getSortedPosts';
 import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
   const allPosts = await getCollection('posts');
-  const shortedPosts = getSortedPosts(allPosts);
+  const sortedPosts = getSortedPosts(allPosts);
 
   const uniqueTags = [
-    ...new Set(shortedPosts.map((post) => post.data.tags).flat()),
+    ...new Set(sortedPosts.flatMap((post) => post.data.tags)),
   ];
 
-  return uniqueTags.map((tag: any) => {
-    const filteredPosts = shortedPosts.filter((post) =>
+  return uniqueTags.map((tag) => {
+    const filteredPosts = sortedPosts.filter((post) =>
       post.data.tags.includes(tag),
     );
     return {
@@ -33,24 +33,38 @@ const description = `Artículos del blog filtrados por el tag #${tag}`;
 ---
 
 <BaseLayout title={pageTitle} description={description}>
-  <main id="main-content">
-    <div class="flex flex-row justify-between">
-      <h1 class="title title-bold"># Tags</h1>
-      <Button text="Ver todos los tags" href="/blog/tags" />
-    </div>
-    <p>
-      Filtrando artículos por:{' '}
-      <span transition:name={tag} class="font-bold dark:text-white">
-        #{tag}
-      </span>
-    </p>
-    <ul>
+  <main id="main-content" class="pb-16">
+    <header class="mb-10 space-y-3 border-b border-border-color/70 pb-8">
+      <a
+        href="/blog/tags"
+        class="inline-flex items-center gap-1.5 font-mono text-xs text-text-muted transition-colors hover:text-accent"
+      >
+        <Icon name="chevron-left" class="size-3.5" />
+        <span>Todos los tags</span>
+      </a>
+      <p class="eyebrow">Filtrando por tema</p>
+      <h1 class="title">
+        #
+        <span class="title-bold" transition:name={tag}>
+          {tag}
+        </span>
+      </h1>
+      <p class="font-mono text-xs text-text-subtle">
+        {posts.length} {posts.length === 1 ? 'artículo' : 'artículos'}
+      </p>
+    </header>
+
+    <ul class="space-y-5">
       {posts.map(({ data, slug }, i) => (
-        <PostCard
-          href={`/blog/${slug}`}
-          post={data}
-          minutesRead={minutesRead[i]}
-        />
+        <li>
+          <article>
+            <PostCard
+              href={`/blog/${slug}`}
+              post={data}
+              minutesRead={minutesRead[i]}
+            />
+          </article>
+        </li>
       ))}
     </ul>
   </main>

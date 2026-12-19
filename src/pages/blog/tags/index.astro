@@ -1,16 +1,19 @@
 ---
+import Icon from '@/components/Icon.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Tag from '@components/Tag.astro';
 import { getCollection } from 'astro:content';
+
 const allPosts = await getCollection('posts');
 
-const tags = allPosts
-  .map((post) => post.data.tags)
-  .flat()
+const tagCounts = allPosts
+  .flatMap((post) => post.data.tags)
   .reduce<Record<string, number>>((acc, tag) => {
-    acc[tag] = acc[tag] ? acc[tag] + 1 : 1;
+    acc[tag] = (acc[tag] ?? 0) + 1;
     return acc;
   }, {});
+
+const sortedTags = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]);
 
 const pageTitle = 'Tags del Blog | jbalibrea.dev';
 const description =
@@ -18,19 +21,29 @@ const description =
 ---
 
 <BaseLayout title={pageTitle} description={description}>
-  <main id="main-content">
-    <h1 class="title title-bold"># Tags</h1>
-    <div class="flex flex-col flex-wrap gap-4 mt-5">
-      {Object.keys(tags).map((k) => (
-        <div>
-          <span transition:name={k}>
-            <Tag
-              tag={k}
-              text="xl"
-              label={`#${k} (${tags[k]} ${tags[k] > 1 ? 'veces' : 'vez'})`}
-            />
-          </span>
-        </div>
+  <main id="main-content" class="pb-16">
+    <header class="mb-10 space-y-3 border-b border-border-color/70 pb-8">
+      <a
+        href="/blog"
+        class="inline-flex items-center gap-1.5 font-mono text-xs text-text-muted transition-colors hover:text-accent"
+      >
+        <Icon name="chevron-left" class="size-3.5" />
+        <span>Volver al blog</span>
+      </a>
+      <p class="eyebrow">Blog técnico</p>
+      <h1 class="title">
+        Temas del <span class="title-bold">blog</span>
+      </h1>
+      <p class="max-w-xl text-sm text-text-muted sm:text-base">
+        Explora los artículos agrupados por tecnología o temática.
+      </p>
+    </header>
+
+    <div class="flex flex-wrap gap-3">
+      {sortedTags.map(([tag, count]) => (
+        <span transition:name={tag}>
+          <Tag tag={tag} text="base" label={`#${tag} (${count})`} />
+        </span>
       ))}
     </div>
   </main>

@@ -75,12 +75,12 @@ const fullImageURL = `${import.meta.env.SITE}${image.url}`;
     <!-- end Google Tag Manager -->
 
     <meta charset="utf-8" />
-    <meta id="theme-color" name="theme-color" content="#ffffff" />
+    <meta id="theme-color" name="theme-color" content="#fcfcfd" />
 
     <!-- Tema: se aplica antes del primer pintado para evitar el parpadeo -->
     <script is:inline>
       (function () {
-        const COLORS = { light: '#ffffff', dark: '#09090b' };
+        const COLORS = { light: '#fcfcfd', dark: '#0c0c10' };
 
         function getTheme() {
           let saved = null;
@@ -221,6 +221,7 @@ const fullImageURL = `${import.meta.env.SITE}${image.url}`;
   </head>
 
   <body class={Astro.url.pathname.startsWith('/blog') ? 'blog' : ''}>
+    <div class="page-ambient" aria-hidden="true"></div>
     <a href="#main-content" class="skip-link">
       Saltar al contenido
     </a>
@@ -228,5 +229,58 @@ const fullImageURL = `${import.meta.env.SITE}${image.url}`;
     <slot />
     <BackToTop />
     <Footer />
+    <script>
+      let revealObserver: IntersectionObserver | null = null;
+
+      function setupReveal() {
+        revealObserver?.disconnect();
+        revealObserver = null;
+
+        const targets = Array.from(
+          document.querySelectorAll<HTMLElement>('.reveal'),
+        );
+        if (!targets.length) return;
+
+        const reduceMotion = window.matchMedia(
+          '(prefers-reduced-motion: reduce)',
+        ).matches;
+        if (reduceMotion || !('IntersectionObserver' in window)) {
+          targets.forEach((el) => el.classList.add('is-visible'));
+          return;
+        }
+
+        // Solo ocultamos los elementos que todavía están fuera del viewport
+        document.documentElement.classList.add('js-reveal');
+        const viewportH = window.innerHeight;
+        for (const el of targets) {
+          if (el.getBoundingClientRect().top < viewportH * 0.95) {
+            el.classList.add('is-visible');
+          }
+        }
+
+        revealObserver = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.classList.add('is-visible');
+              revealObserver?.unobserve(entry.target);
+            }
+          },
+          { threshold: 0.08, rootMargin: '0px 0px -40px 0px' },
+        );
+
+        for (const el of targets) {
+          if (!el.classList.contains('is-visible')) {
+            revealObserver.observe(el);
+          }
+        }
+      }
+
+      document.addEventListener('astro:before-swap', () => {
+        revealObserver?.disconnect();
+        revealObserver = null;
+      });
+      document.addEventListener('astro:page-load', setupReveal);
+    </script>
   </body>
 </html>

@@ -1,0 +1,45 @@
+---
+import { formattedDate, isUpdated } from '@utils/formattedDateTime';
+
+interface Props {
+  pubDateTime: string | Date;
+  modDateTime?: string | Date | null;
+  stacked?: boolean;
+}
+
+const { pubDateTime, modDateTime, stacked = false } = Astro.props;
+const pub = new Date(pubDateTime);
+const updated = isUpdated(pubDateTime, modDateTime);
+const mod = updated ? new Date(modDateTime) : null;
+---
+
+{stacked ? (
+  <>
+    <div>
+      <span>Publicado:</span>{' '}
+      <time datetime={pub.toISOString()}>{formattedDate(pub)}</time>
+    </div>
+    {mod && (
+      <div class="text-xs">
+        <span>Actualizado:</span>{' '}
+        <time datetime={mod.toISOString()}>{formattedDate(mod)}</time>
+      </div>
+    )}
+  </>
+) : (
+  <>
+    <span>
+      <span>Publicado:</span>{' '}
+      <time datetime={pub.toISOString()}>{formattedDate(pub)}</time>
+    </span>
+    {mod && (
+      <>
+        <span aria-hidden="true"> · </span>
+        <span>
+          <span>Actualizado:</span>{' '}
+          <time datetime={mod.toISOString()}>{formattedDate(mod)}</time>
+        </span>
+      </>
+    )}
+  </>
+)}
