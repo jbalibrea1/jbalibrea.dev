@@ -1,10 +1,16 @@
 <button
+  type="button"
   id="themeToggle"
-  class="transition ease-in hover:rotate-12 opacity-90 hover:opacity-100"
-  aria-label="Toggle dark mode"
-  title="Toggle dark mode"
+  class="inline-flex size-9 items-center justify-center rounded-lg border border-border-color/70 bg-surface/70 text-text-muted transition-all hover:border-accent/40 hover:bg-surface-2 hover:text-text-color"
+  aria-label="Cambiar tema claro u oscuro"
+  title="Cambiar tema"
 >
-  <svg width="20px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <svg
+    class="size-[18px] transition-transform duration-300"
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+  >
     <path
       class="sun"
       fill-rule="evenodd"
@@ -19,29 +25,27 @@
 </button>
 
 <style>
-  #themeToggle {
-    border: 0;
-    background: none;
-  }
   .sun {
     fill: transparent;
   }
   .moon {
-    fill: black;
+    fill: currentColor;
   }
 
   :global(.dark) .sun {
-    fill: white;
+    fill: currentColor;
   }
   :global(.dark) .moon {
     fill: transparent;
   }
 </style>
+
 <script is:inline>
   // La lógica de tema vive en el <head> de BaseLayout (window.__theme)
   document.addEventListener('astro:page-load', () => {
     const toggle = document.getElementById('themeToggle');
-    if (!toggle) return;
+    if (!toggle || toggle.dataset.bound === 'true') return;
+    toggle.dataset.bound = 'true';
     const isDark = () => document.documentElement.classList.contains('dark');
     toggle.setAttribute('aria-pressed', String(isDark()));
     toggle.addEventListener('click', () => {

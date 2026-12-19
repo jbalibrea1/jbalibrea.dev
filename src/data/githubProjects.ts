@@ -2,96 +2,119 @@ import type { Github } from '@/interfaces/Github';
 
 export const githubProjects: Github[] = [
   {
+    title: 'Panel 3D',
+    publicUrl: 'https://3d.jbalibrea.dev',
+    description:
+      'PWA multi-tenant para talleres de impresión 3D: cálculo real de costes de fabricación, inventario de modelos y filamento, presupuestos compartibles con PDF en navegador y cola de producción.',
+    tags: [
+      'React',
+      'TypeScript',
+      'TanStack Router',
+      'Elysia',
+      'Bun',
+      'PostgreSQL',
+      'Drizzle',
+      'PWA',
+    ],
+  },
+  {
     title: 'Reservas & Esperas',
-    repoUrl: 'https://github.com/jbalibrea1/reservas-esperas',
     publicUrl: 'https://reservas.jbalibrea.dev',
     pinned: true,
     description:
-      '📅 Reserva de citas y lista de espera inteligente para peluquerías y barberías. Mobile-first, reserva sin registro, enlace anti no-show, panel de administración y PWA.',
+      'Aplicación mobile-first y PWA de reservas y lista de espera inteligente para peluquerías y barberías: reserva sin registro, enlace anti no-show y panel de administración.',
     tags: [
       'React',
       'TypeScript',
+      'TanStack Router',
       'Elysia',
+      'Bun',
       'PostgreSQL',
       'Drizzle',
-      'Tailwind',
-      'shadcn',
     ],
   },
   {
-    title: 'Falta Uno (padel-community)',
-    repoUrl: 'https://github.com/jbalibrea1/padel-community',
+    title: 'Falta Uno',
     publicUrl: 'https://padel-pre.jbalibrea.dev/',
     pinned: true,
     description:
-      '🎾 Plataforma para organizar partidos de pádel entre amigos: grupos, invitaciones, inscripción con lista de espera y elección de plaza en la pista.',
+      'Plataforma para organizar partidos de pádel entre amigos con grupos por roles, invitaciones, inscripción atómica con lista de espera, elección visual de plaza en pista y notificaciones push.',
     tags: [
-      'TanStack Start',
       'React',
       'TypeScript',
+      'TanStack Router',
+      'Elysia',
+      'Bun',
       'PostgreSQL',
       'Drizzle',
       'Supabase',
-      'shadcn',
     ],
   },
   {
-    title: 'shortener generator',
-    repoUrl: 'https://github.com/jbalibrea1/shortener',
+    title: 'Shortener',
     publicUrl: 'https://sh.jbalibrea.dev',
     pinned: true,
     description:
-      "✂️  Acortador de URL's con QR, genera urls únicas como /XyZpwd junto con su QR 😉. Creado con Next.js + shadcn, Node.js, Express y MongoDB",
-
-    tags: ['Next.js', 'Node.js', 'Express', 'MongoDB', 'shadcn'],
+      'Acortador de URLs con analítica de clics, códigos QR y panel de administración. Redirecciones 302 servidas desde caché en Redis con ingesta asíncrona de métricas y previews mediante Redis Streams y un worker dedicado.',
+    tags: [
+      'React',
+      'TypeScript',
+      'TanStack Router',
+      'Elysia',
+      'Bun',
+      'PostgreSQL',
+      'Redis',
+      'Drizzle',
+    ],
+  },
+  {
+    title: 'Shortener API (Go & Express)',
+    repoUrl: 'https://github.com/jbalibrea1/short-url-back',
+    pinned: true,
+    description:
+      'API REST para acortar URLs implementada en paralelo en Go y Node.js/Express para comparar arquitectura y rendimiento.',
+    tags: ['Go', 'Node.js', 'Express'],
   },
   {
     title: 'jbalibrea.dev - Portfolio',
     repoUrl: 'https://github.com/jbalibrea1/jbalibrea.dev',
     description:
-      '🚀 Portfolio personal construido con Astro, TypeScript, React y TailwindCSS',
+      'Portfolio personal y blog técnico construido con Astro, TypeScript, Tailwind CSS y Pagefind.',
     tags: ['TypeScript', 'Astro', 'Tailwind', 'React', 'Portfolio'],
   },
   {
     title: 'dotfiles',
     repoUrl: 'https://github.com/jbalibrea1/dotfiles',
-    description: '✨ Mis dotfiles personales para Nvim, Tmux, i3 y más',
-    tags: ['linux', 'lua', 'dotfiles', 'Nvim', 'tmux'],
-  },
-  {
-    title: 'shortener api in different languages',
-    repoUrl: 'https://github.com/jbalibrea1/short-url-back',
-    pinned: true,
-    description: '🌍 API para acortar URLs escrita tanto en express como en Go',
-    tags: ['Go', 'Node.js', 'Express'],
+    description:
+      'Configuración personal de entorno Linux para Neovim, Tmux, i3 y utilidades de terminal.',
+    tags: ['Linux', 'Lua', 'dotfiles', 'Neovim', 'tmux'],
   },
   {
     title: 'IdealistaWatch',
     repoUrl: 'https://github.com/borjamorenoMurciaeduca/proyecto-final-daw',
     publicUrl: 'https://ideal.jbalibrea.dev',
-    pinned: true,
     description:
-      '🏡 Aplicación web para monitorear precios y propiedades de Idealista de manera privada. Permite agregar notas y compartirlas de forma pública o privada. Usuario y contraseña test:test.',
+      'Aplicación web para monitorear precios y propiedades de Idealista de forma privada, añadir notas y compartir listados (proyecto final de DAW).',
     tags: ['React', 'Laravel', 'MUI', 'MySQL', 'Clean architecture', 'Python'],
   },
   {
     title: 'TODO CS50',
     repoUrl: 'https://github.com/jbalibrea1/cs50-project',
-    pinned: true,
     description:
-      '📝 Pequeño proyecto TODO creado con Flask, utilizando templates jinja y SQLite como base de datos',
+      'Aplicación de gestión de tareas construida con Flask, plantillas Jinja y SQLite para el proyecto de CS50.',
     tags: ['Flask', 'SQLite', 'Bootstrap'],
   },
   {
-    title: 'GO',
+    title: 'Go Examples',
     repoUrl: 'https://github.com/jbalibrea1/go',
-    description: 'Initials go examples',
+    description: 'Colección de ejercicios y pruebas iniciales aprendiendo Go.',
     tags: ['Go'],
   },
   {
-    title: 'Full Stack Open - Deep Dive into Modern Web Development',
+    title: 'Full Stack Open',
     repoUrl: 'https://github.com/jbalibrea1/fullstackopen',
-    description: '🧾 Mis soluciones al curso Full Stack Open',
+    description:
+      'Soluciones a los ejercicios del curso Full Stack Open (React, Node.js, TypeScript, GraphQL y MongoDB).',
     tags: ['React', 'TypeScript', 'MongoDB', 'Node.js', 'GraphQL', 'Express'],
   },
 ];

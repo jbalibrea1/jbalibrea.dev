@@ -1,90 +1,93 @@
-<script is:inline data-astro-rerun>
-  /** Create a progress indicator
-   *  at the top */
-  function createProgressBar() {
-    // Create the main container div
-    const progressContainer = document.createElement('div');
-    progressContainer.className = 'fixed top-0 z-10 h-1 w-full z-99';
+---
+---
 
-    // Create the progress bar div
-    const progressBar = document.createElement('div');
-    progressBar.className = 'h-1 w-0 bg-accent';
-    progressBar.id = 'myBar';
+<div
+  id="reading-progress-wrap"
+  class="fixed top-0 inset-x-0 z-[60] h-1 pointer-events-none"
+  aria-hidden="true"
+>
+  <div
+    id="reading-progress"
+    style="transform: scaleX(0);"
+    class="h-full w-full origin-left bg-linear-to-r from-accent to-accent-2 will-change-transform"
+  ></div>
+</div>
 
-    // Append the progress bar to the progress container
-    progressContainer.appendChild(progressBar);
+<script>
+  let scrollController: AbortController | null = null;
 
-    // Append the progress container to the document body or any other desired parent element
-    document.body.appendChild(progressContainer);
-  }
-  createProgressBar();
+  function setupProgressBar() {
+    scrollController?.abort();
+    const bar = document.getElementById('reading-progress');
+    const article = document.querySelector('article[data-pagefind-body]');
+    if (!bar || !article) return;
 
-  /** Update the progress bar
-   *  when user scrolls */
-  function updateScrollProgress() {
-    const article = document.querySelector('article');
-    const myBar = document.getElementById('myBar');
+    scrollController = new AbortController();
+    let rafId = 0;
 
-    if (!article || !myBar) return;
-
-    document.addEventListener('scroll', () => {
+    const update = () => {
+      rafId = 0;
       const articleRect = article.getBoundingClientRect();
-      const articleTop = articleRect.top + window.scrollY;
-      const articleHeight = article.scrollHeight;
-      const scrollTop = window.scrollY;
+      const articleBottom = articleRect.bottom + window.scrollY;
+      const scrollableHeight = Math.max(1, articleBottom - window.innerHeight);
+      const progress = Math.max(
+        0,
+        Math.min(1, window.scrollY / scrollableHeight),
+      );
+      bar.style.transform = `scaleX(${progress})`;
+    };
 
-      const scrollWithinArticle = scrollTop - articleTop;
-      const scrollableHeight = articleHeight - window.innerHeight;
+    const schedule = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(update);
+    };
 
-      // Si aún no se ha llegado al artículo o ya se ha pasado, oculta barra
-      if (scrollWithinArticle <= 0) {
-        myBar.style.width = '0%';
-        return;
-      }
-      if (scrollWithinArticle >= scrollableHeight) {
-        myBar.style.width = '100%';
-        return;
-      }
-
-      const progress = (scrollWithinArticle / scrollableHeight) * 100;
-      myBar.style.width = `${progress}%`;
+    window.addEventListener('scroll', schedule, {
+      passive: true,
+      signal: scrollController.signal,
     });
-  }
-  updateScrollProgress();
+    window.addEventListener('resize', schedule, {
+      passive: true,
+      signal: scrollController.signal,
+    });
 
-  /** Attaches links to headings in the document,
-   *  allowing sharing of sections easily */
+    update();
+  }
+
   function addHeadingLinks() {
+    const article = document.querySelector('article[data-pagefind-body]');
+    if (!article) return;
     const headings = Array.from(
-      document.querySelectorAll('h2, h3, h4, h5, h6'),
+      article.querySelectorAll<HTMLElement>('h2[id], h3[id], h4[id]'),
     );
+
     for (const heading of headings) {
+      if (heading.querySelector('.heading-link')) continue;
       heading.classList.add('group');
       const link = document.createElement('a');
       link.className =
-        'heading-link ml-2 opacity-0 group-hover:opacity-100 focus:opacity-100';
+        'heading-link ml-2 inline-block text-text-subtle hover:text-accent opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity no-underline';
       link.ariaLabel = `Enlace a ${heading.innerText}`;
-      link.href = '#' + heading.id;
+      link.href = `#${heading.id}`;
 
       const span = document.createElement('span');
       span.ariaHidden = 'true';
       span.innerText = '#';
       link.appendChild(span);
 
-      // Además de ir a la sección, copia el enlace y lo avisa (también a lectores de pantalla)
       link.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(link.href);
         } catch {
-          return; // sin permisos o contexto no seguro: solo navega
+          return;
         }
         const status = document.getElementById('copy-link-status');
         span.innerText = '✓';
-        link.classList.add('opacity-100');
+        link.classList.add('opacity-100', 'text-accent-2');
         if (status) status.textContent = 'Enlace copiado';
         setTimeout(() => {
           span.innerText = '#';
-          link.classList.remove('opacity-100');
+          link.classList.remove('opacity-100', 'text-accent-2');
           if (status) status.textContent = '';
         }, 2000);
       });
@@ -92,5 +95,14 @@
       heading.appendChild(link);
     }
   }
-  addHeadingLinks();
+
+  document.addEventListener('astro:before-swap', () => {
+    scrollController?.abort();
+    scrollController = null;
+  });
+
+  document.addEventListener('astro:page-load', () => {
+    setupProgressBar();
+    addHeadingLinks();
+  });
 </script>

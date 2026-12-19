@@ -1,62 +1,52 @@
 ---
+import Icon from './Icon.astro';
+
 const { prevPost, nextPost } = Astro.props;
 ---
 
-<div class="flex flex-row flex-nowrap items-start justify-between text-sm md:text-xl tracking-tight">
-  {prevPost && (
+<nav
+  aria-label="Navegación entre artículos"
+  class="mt-12 grid grid-cols-1 gap-4 border-t border-border-color/70 pt-8 sm:grid-cols-2"
+>
+  {prevPost ? (
     <a
       href={`/blog/${prevPost.slug}`}
-      class="flex flex-1 items-center gap-1 opacity-80 hover:opacity-100 transition duration-75 ease-in-out"
+      class="group flex items-start gap-3 rounded-2xl border border-border-color bg-surface/60 p-5 transition-all hover:border-accent/40 hover:bg-surface"
     >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-left flex-none text-link"
-      >
-        <>
-          <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-          <path d="M15 6l-6 6l6 6" />
-        </>
-      </svg>
-      <div>
-        <span>Post Anterior</span>
-        <div class="text-sm text-accent-2 tracking-wide">{prevPost.title}</div>
+      <Icon
+        name="chevron-left"
+        class="mt-1 size-4 shrink-0 text-text-subtle transition-transform group-hover:-translate-x-0.5 group-hover:text-accent"
+      />
+      <div class="min-w-0">
+        <span class="font-mono text-[11px] uppercase tracking-wider text-text-subtle">
+          Anterior
+        </span>
+        <div class="mt-1 font-title text-base font-bold leading-snug text-text-color transition-colors group-hover:text-accent">
+          {prevPost.title}
+        </div>
       </div>
     </a>
+  ) : (
+    <div />
   )}
+
   {nextPost && (
     <a
       href={`/blog/${nextPost.slug}`}
-      class={`flex flex-1 justify-end items-center gap-1 text-right opacity-80 hover:opacity-100 tracking-tight transition duration-75 ease-in-out ${!prevPost ? 'ml-auto' : ''}`}
+      class="group flex items-start justify-end gap-3 rounded-2xl border border-border-color bg-surface/60 p-5 text-right transition-all hover:border-accent/40 hover:bg-surface"
     >
-      <div>
-        <span>Post Siguiente</span>
-        <div class="text-sm text-accent-2 tracking-wide">{nextPost.title}</div>
+      <div class="min-w-0">
+        <span class="font-mono text-[11px] uppercase tracking-wider text-text-subtle">
+          Siguiente
+        </span>
+        <div class="mt-1 font-title text-base font-bold leading-snug text-text-color transition-colors group-hover:text-accent">
+          {nextPost.title}
+        </div>
       </div>
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-right flex-none text-accent"
-      >
-        <>
-          <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-          <path d="M9 6l6 6l-6 6" />
-        </>
-      </svg>
+      <Icon
+        name="chevron-right"
+        class="mt-1 size-4 shrink-0 text-text-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+      />
     </a>
   )}
-</div>
+</nav>

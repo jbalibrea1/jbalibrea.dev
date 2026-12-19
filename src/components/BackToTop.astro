@@ -2,20 +2,21 @@
 ---
 
 <button
-  aria-label="Back to Top"
-  class="helpers fixed bottom-4 flex translate-y-28 items-center justify-center text-3xl opacity-0 data-[show=true]:translate-y-0 data-[show=true]:opacity-100 text-xs"
+  type="button"
+  aria-label="Volver arriba"
+  title="Volver arriba"
+  class="fixed bottom-5 right-5 sm:right-8 z-40 flex size-11 translate-y-20 items-center justify-center rounded-full border border-border-color bg-surface/90 text-text-color shadow-lg backdrop-blur-md opacity-0 transition-all duration-300 hover:border-accent/50 hover:text-accent data-[show=true]:translate-y-0 data-[show=true]:opacity-100 pointer-events-none data-[show=true]:pointer-events-auto"
   data-show="false"
   id="to-top-btn"
 >
   <svg
     aria-hidden="true"
-    class="h-6 w-6"
+    class="size-5"
     fill="none"
     focusable="false"
     stroke="currentColor"
     stroke-width="2"
     viewBox="0 0 24 24"
-    xmlns="http://www.w3.org/2000/svg"
   >
     <path
       d="M4.5 15.75l7.5-7.5 7.5 7.5"
@@ -24,35 +25,50 @@
     ></path>
   </svg>
 </button>
-<script is:inline>
-  function scrollSetup() {
+
+<script>
+  let lastScrollTop = 0;
+  let rafId = 0;
+
+  function updateScrollUI() {
+    rafId = 0;
     const toTopBtn = document.getElementById('to-top-btn');
     const nav = document.getElementById('scrollable-nav');
-    if (!toTopBtn || !nav) return;
-
+    const curr = window.scrollY;
     const showToTop = document.documentElement.scrollHeight > 1000;
+    const atTop = curr <= 16;
+    const goingUp = curr < lastScrollTop;
 
-    toTopBtn.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-
-    let lastScrollTop = 0;
-
-    window.addEventListener('scroll', () => {
-      const curr = window.scrollY;
-      const atTop = curr <= 20;
-      const goingUp = curr < lastScrollTop;
-      const showBtn = showToTop && curr > 20 && goingUp && curr > 300;
-      const showNav = curr < 300 || goingUp || atTop || !showToTop;
-
+    if (toTopBtn) {
+      const showBtn = showToTop && goingUp && curr > 300;
       toTopBtn.dataset.show = showBtn ? 'true' : 'false';
+    }
+
+    if (nav) {
+      const showNav = curr < 300 || goingUp || atTop || !showToTop;
       nav.dataset.show = showNav ? 'true' : 'false';
       nav.classList.toggle('not-top', !atTop);
+    }
 
-      lastScrollTop = curr;
-    });
+    lastScrollTop = Math.max(0, curr);
   }
-  scrollSetup();
 
-  document.addEventListener('astro:after-swap', scrollSetup);
+  function scheduleUpdate() {
+    if (rafId) return;
+    rafId = requestAnimationFrame(updateScrollUI);
+  }
+
+  window.addEventListener('scroll', scheduleUpdate, { passive: true });
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as Element | null;
+    if (target?.closest('#to-top-btn')) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
+
+  document.addEventListener('astro:page-load', () => {
+    lastScrollTop = window.scrollY;
+    updateScrollUI();
+  });
 </script>
