@@ -1,21 +1,58 @@
 ---
-import idealDark from '@/assets/IdealDark-min.png';
-import idealWhite from '@/assets/IdealWhite-min.png';
+import productionDark from '@/assets/panel3d/preview-production-dark.png';
+import productionLight from '@/assets/panel3d/preview-production-light.png';
+import quoteDark from '@/assets/panel3d/preview-quote-dark.png';
+import quoteLight from '@/assets/panel3d/preview-quote-light.png';
+import showcaseDark from '@/assets/panel3d/preview-showcase-dark.png';
+import showcaseLight from '@/assets/panel3d/preview-showcase-light.png';
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 
 const stack = [
   {
-    name: 'Laravel + MySQL',
-    detail: 'API REST y persistencia de históricos de precios.',
+    name: 'React 19 + TanStack',
+    detail:
+      'SPA mobile-first con Router, Query, Tailwind v4, shadcn/ui y generación de PDFs en cliente.',
   },
   {
-    name: 'React + MUI',
-    detail: 'Frontend modular con arquitectura limpia e interceptores.',
+    name: 'Bun + Elysia + Eden',
+    detail:
+      'API tipada de extremo a extremo con TypeBox y autenticación Better Auth + Google OAuth.',
   },
   {
-    name: 'Python',
-    detail: 'Scraper automatizado para recopilar anuncios de Idealista.',
+    name: 'PostgreSQL 17 + Drizzle',
+    detail:
+      'Arquitectura multi-tenant con snapshots inmutables, catálogo público y tests con Vitest y Playwright.',
+  },
+];
+
+const views = [
+  {
+    id: 'production',
+    label: 'Producción',
+    url: '3d.jbalibrea.dev/app',
+    dark: productionDark,
+    light: productionLight,
+    altDark: 'Panel 3D — Cola de producción de pedidos en modo oscuro',
+    altLight: 'Panel 3D — Cola de producción de pedidos en modo claro',
+  },
+  {
+    id: 'quote',
+    label: 'Presupuesto',
+    url: '3d.jbalibrea.dev/q/p-2026-001',
+    dark: quoteDark,
+    light: quoteLight,
+    altDark: 'Panel 3D — Presupuesto público para clientes en modo oscuro',
+    altLight: 'Panel 3D — Presupuesto público para clientes en modo claro',
+  },
+  {
+    id: 'showcase',
+    label: 'Catálogo',
+    url: '3d.jbalibrea.dev/taller-kroma-3d',
+    dark: showcaseDark,
+    light: showcaseLight,
+    altDark: 'Panel 3D — Catálogo público de piezas 3D en modo oscuro',
+    altLight: 'Panel 3D — Catálogo público de piezas 3D en modo claro',
   },
 ];
 ---
@@ -23,79 +60,166 @@ const stack = [
 <div class="mt-6 overflow-hidden rounded-2xl border border-border-color bg-surface/80 shadow-xs">
   <div class="grid grid-cols-1 items-center lg:grid-cols-12">
     <div class="space-y-5 p-6 sm:p-8 lg:col-span-5">
-      <p class="eyebrow text-accent-2">Caso destacado · Proyecto DAW</p>
+      <p class="eyebrow text-accent-2">Caso destacado · SaaS / PWA</p>
       <div class="space-y-2.5">
         <h3 class="font-title text-2xl font-bold tracking-tight text-text-color sm:text-3xl">
-          IdealistaWatch
+          Panel 3D
         </h3>
         <p class="text-sm leading-relaxed text-text-muted">
-          Aplicación web para la gestión y seguimiento privado de precios de
-          viviendas en Idealista, desarrollada junto con mi compañero Borja.
-          Permite añadir notas y compartirlas de forma pública o privada.
+          Aplicación web progresiva (PWA) multi-tenant para talleres de
+          impresión 3D. Calcula costes reales de fabricación, controla
+          inventario de modelos y stock de filamento, gestiona la cola de
+          producción y genera presupuestos compartibles por enlace o PDF en el
+          navegador.
         </p>
       </div>
 
       <ul class="space-y-2.5 border-t border-border-color/60 pt-4">
         {stack.map((item) => (
-          <li class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2">
-            <span class="shrink-0 font-mono text-xs font-semibold text-text-color">
+          <li class="flex flex-col gap-0.5">
+            <span class="font-mono text-xs font-semibold text-text-color">
               {item.name}
             </span>
-            <span class="text-xs text-text-muted">{item.detail}</span>
+            <span class="text-xs leading-relaxed text-text-muted">
+              {item.detail}
+            </span>
           </li>
         ))}
       </ul>
 
       <div class="flex flex-wrap items-center gap-3 pt-2">
         <a
-          href="https://ideal.jbalibrea.dev"
+          href="https://3d.jbalibrea.dev"
           target="_blank"
           rel="noopener noreferrer"
           class="inline-flex items-center gap-1.5 rounded-xl bg-accent-bg px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
         >
-          <span>Abrir demo</span>
+          <span>Abrir aplicación</span>
           <Icon name="arrow-up-right" class="size-4" />
         </a>
-        <a
-          href="https://github.com/borjamorenoMurciaeduca/proyecto-final-daw"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 rounded-xl border border-border-color bg-bg-color/60 px-4 py-2 text-sm font-medium text-text-color transition hover:border-accent/40 hover:text-accent"
-        >
-          <Icon name="github" class="size-4" />
-          <span>Ver código</span>
-        </a>
+        <span class="inline-flex items-center rounded-xl border border-border-color bg-surface-2 px-3.5 py-2 font-mono text-xs text-text-subtle">
+          Repositorio privado
+        </span>
       </div>
     </div>
 
-    <div class="border-t border-border-color/60 bg-surface-2/50 p-4 sm:p-6 lg:col-span-7 lg:border-l lg:border-t-0 lg:p-8">
+    <div
+      id="panel3d-preview"
+      class="border-t border-border-color/60 bg-surface-2/50 p-4 sm:p-6 lg:col-span-7 lg:border-l lg:border-t-0 lg:p-6"
+    >
       <div class="overflow-hidden rounded-xl border border-border-color bg-bg-color shadow-lg">
-        <div
-          class="flex items-center gap-2 border-b border-border-color/70 bg-surface px-3.5 py-2.5"
-          aria-hidden="true"
-        >
-          <div class="flex items-center gap-1.5">
-            <span class="size-2.5 rounded-full bg-border-color"></span>
-            <span class="size-2.5 rounded-full bg-border-color"></span>
-            <span class="size-2.5 rounded-full bg-border-color"></span>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border-color/70 bg-surface px-3.5 py-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+              <span class="size-2.5 rounded-full bg-border-color"></span>
+              <span class="size-2.5 rounded-full bg-border-color"></span>
+              <span class="size-2.5 rounded-full bg-border-color"></span>
+            </div>
+            <span
+              data-panel-url
+              class="ms-1 truncate rounded-md bg-surface-2 px-2.5 py-0.5 font-mono text-[11px] text-text-subtle"
+            >
+              {views[0].url}
+            </span>
           </div>
-          <span class="ms-2 truncate rounded-md bg-surface-2 px-2.5 py-0.5 font-mono text-[11px] text-text-subtle">
-            ideal.jbalibrea.dev
-          </span>
+
+          <div
+            class="flex items-center gap-1"
+            role="tablist"
+            aria-label="Vistas de Panel 3D"
+          >
+            {views.map((view, idx) => (
+              <button
+                type="button"
+                role="tab"
+                data-panel-tab={view.id}
+                data-panel-url-value={view.url}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                class:list={[
+                  'rounded-md px-2 py-0.5 font-mono text-[10px] font-medium transition-colors',
+                  idx === 0
+                    ? 'bg-accent/15 text-accent'
+                    : 'text-text-subtle hover:bg-surface-2 hover:text-text-color',
+                ]}
+              >
+                {view.label}
+              </button>
+            ))}
+          </div>
         </div>
-        <Image
-          class="hidden w-full object-cover dark:block"
-          src={idealDark}
-          alt="Captura de IdealistaWatch en modo oscuro"
-          loading="lazy"
-        />
-        <Image
-          class="w-full object-cover dark:hidden"
-          src={idealWhite}
-          alt="Captura de IdealistaWatch en modo claro"
-          loading="lazy"
-        />
+
+        <div class="relative bg-bg-color">
+          {views.map((view, idx) => (
+            <div
+              role="tabpanel"
+              data-panel-view={view.id}
+              class={idx === 0 ? '' : 'hidden'}
+            >
+              <Image
+                src={view.dark}
+                alt={view.altDark}
+                width={1200}
+                loading="lazy"
+                class="hidden aspect-16/10 w-full object-cover object-top dark:block"
+              />
+              <Image
+                src={view.light}
+                alt={view.altLight}
+                width={1200}
+                loading="lazy"
+                class="aspect-16/10 w-full object-cover object-top dark:hidden"
+              />
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   </div>
 </div>
+
+<script>
+  const ACTIVE = ['bg-accent/15', 'text-accent'];
+  const IDLE = [
+    'text-text-subtle',
+    'hover:bg-surface-2',
+    'hover:text-text-color',
+  ];
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.getElementById('panel3d-preview');
+    if (!root || root.dataset.bound === 'true') return;
+    root.dataset.bound = 'true';
+
+    const tabs = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-panel-tab]'),
+    );
+    const panels = Array.from(
+      root.querySelectorAll<HTMLElement>('[data-panel-view]'),
+    );
+    const urlLabel = root.querySelector<HTMLElement>('[data-panel-url]');
+
+    root.addEventListener('click', (event) => {
+      const btn = (event.target as Element | null)?.closest<HTMLButtonElement>(
+        '[data-panel-tab]',
+      );
+      if (!btn) return;
+      const target = btn.dataset.panelTab;
+      if (!target) return;
+
+      for (const tab of tabs) {
+        const isActive = tab === btn;
+        tab.setAttribute('aria-selected', String(isActive));
+        for (const cls of ACTIVE) tab.classList.toggle(cls, isActive);
+        for (const cls of IDLE) tab.classList.toggle(cls, !isActive);
+      }
+
+      for (const panel of panels) {
+        panel.classList.toggle('hidden', panel.dataset.panelView !== target);
+      }
+
+      if (urlLabel && btn.dataset.panelUrlValue) {
+        urlLabel.textContent = btn.dataset.panelUrlValue;
+      }
+    });
+  });
+</script>
