@@ -1,5 +1,6 @@
 ---
 import AboutMe from '@/components/AboutMe.astro';
+import LatestPosts from '@/components/LatestPosts.astro';
 import TimeLine from '@/components/TimeLine.astro';
 import Projects from '@components/Projects.astro';
 import BaseLayout from '@layouts/BaseLayout.astro';
@@ -37,9 +38,12 @@ const jsonLd = [
 ---
 
 <BaseLayout title="Home" jsonLd={jsonLd}>
-  <main id="main-content" transition:name={'pages'} class="pb-14">
+  <main id="main-content" transition:name="pages" class="pb-16">
     <AboutMe />
-    <Projects />
-    <TimeLine />
+    <div class="space-y-24 pt-12 sm:space-y-28 sm:pt-16">
+      <Projects />
+      <LatestPosts />
+      <TimeLine />
+    </div>
   </main>
 </BaseLayout>

@@ -4,18 +4,24 @@ import GitCard from './GitCard.astro';
 import LastProject from './LastProject.astro';
 ---
 
-<article>
-  <div class="mb-4 flex flex-col sm:flex-row flex-wrap justify-between md:items-end gap-4">
-    <div>
-      <h3 class="font-light text-4xl">Proyectos</h3>
+<section id="proyectos" class="reveal scroll-mt-24">
+  <div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div class="space-y-1.5">
+      <p class="eyebrow">01 // Proyectos</p>
+      <h2 class="font-title text-3xl font-bold tracking-tight text-text-color sm:text-4xl">
+        Proyectos destacados
+      </h2>
+      <p class="max-w-xl text-sm text-text-muted sm:text-base">
+        Una selección de aplicaciones web, APIs y herramientas que he construido
+        recientemente.
+      </p>
     </div>
-    <div class="flex justify-end items-center">
-      <ButtonWithArrow href="/repositories" text="Ver más repositorios" />
-    </div>
+    <ButtonWithArrow href="/repositories" text="Ver todos" />
   </div>
-  <div class="flex flex-col gap-2">
+
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
     <GitCard latest />
   </div>
-</article>
 
-<LastProject />
+  <LastProject />
+</section>

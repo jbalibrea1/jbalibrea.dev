@@ -1,6 +1,6 @@
 ---
 import BlogNavigation from '@/components/BlogNavigation.astro';
-import PostComment from '@/components/PostComment.tsx';
+import PostComment from '@/components/PostComment.astro';
 import Prose from '@/components/Prose.astro';
 import type { InfoPost } from '@/interfaces/InfoPost';
 import MediumZoom from '@components/MediumZoom.astro';
@@ -70,7 +70,6 @@ const nextPost = currPostIdx > 0 ? dataPosts[currPostIdx - 1] : null;
 <BaseLayout
   title={`${title}`}
   description={`${description} - Por Jorge Balibrea · Desarrollador Full Stack en Murcia`}
-  sticky={false}
   image={ogImageData}
   postTitle={true}
   article={{ published: pubDateTime, modified: modDateTime, tags }}
@@ -103,11 +102,12 @@ const nextPost = currPostIdx > 0 ? dataPosts[currPostIdx - 1] : null;
       ></div>
       <!-- end side bar-->
     </div>
-    <PostComment client:only="react" />
+    <PostComment />
     <BlogNavigation prevPost={prevPost} nextPost={nextPost} />
     <button
       id="sidebar-btn"
-      class="lg:hidden helpers fixed bottom-22"
+      type="button"
+      class="lg:hidden fixed bottom-20 right-5 sm:right-8 z-40 flex size-11 items-center justify-center rounded-full border border-border-color bg-surface/90 text-text-color shadow-lg backdrop-blur-md transition-colors hover:border-accent/50 hover:text-accent"
       aria-label="Abrir tabla de contenidos"
       aria-controls="sidebar"
       aria-expanded="false"

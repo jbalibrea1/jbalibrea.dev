@@ -15,4 +15,17 @@ function formattedTime(myDatetime: Date) {
   return time;
 }
 
-export { formattedDate, formattedTime };
+/** ¿Se editó el post en un día distinto al de publicación? */
+function isUpdated(
+  pubDateTime: string | Date,
+  modDateTime: string | Date | undefined | null,
+): modDateTime is string | Date {
+  return (
+    !!modDateTime &&
+    formattedDate(new Date(modDateTime)) !==
+      formattedDate(new Date(pubDateTime)) &&
+    new Date(modDateTime) > new Date(pubDateTime)
+  );
+}
+
+export { formattedDate, formattedTime, isUpdated };

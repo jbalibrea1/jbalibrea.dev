@@ -1,6 +1,18 @@
-import type { GiscusProps } from '@giscus/react';
+export interface GiscusConfig {
+  id: string;
+  repo: string;
+  repoId: string;
+  category: string;
+  categoryId: string;
+  mapping: string;
+  reactionsEnabled: string;
+  emitMetadata: string;
+  inputPosition: string;
+  lang: string;
+  loading: string;
+}
 
-export const GISCUS: GiscusProps = {
+export const GISCUS: GiscusConfig = {
   id: 'comments',
   repo: 'jbalibrea1/jbalibrea.dev',
   repoId: 'R_kgDOMIkSww',
