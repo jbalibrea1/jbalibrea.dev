@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" width="920" height="460" role="img" aria-labelledby="title-dark desc-dark">
+  <title id="title-dark">Arquitectura de agentes de IA en homeserver con Proxmox y Herdr</title>
+  <desc id="desc-dark">Móvil y PC o portátil con Herdr app conectados por LAN o WireGuard y SSH al contenedor LXC dedicado en Proxmox, donde corre herdr-core con varios agentes de IA, dotfiles compartidos, contenedores Docker de desarrollo (como bases de datos) y un servidor de desarrollo accesible solo mediante túnel SSH.</desc>
+
+  <defs>
+    <marker id="arrow-teal-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arrow-coral-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#fb7185"/>
+    </marker>
+    <marker id="arrow-muted-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#94a3b8"/>
+    </marker>
+    <pattern id="grid-d" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1e2430" stroke-width="0.7" opacity="0.8"/>
+    </pattern>
+  </defs>
+
+  <style>
+    text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  </style>
+
+  <!-- Fondo -->
+  <rect x="0" y="0" width="920" height="460" rx="16" fill="#0d0f14"/>
+  <rect x="0" y="0" width="920" height="460" rx="16" fill="url(#grid-d)"/>
+  <rect x="1" y="1" width="918" height="458" rx="15" fill="none" stroke="#262c38" stroke-width="1.5"/>
+
+  <!-- Encabezados de columna -->
+  <text x="131" y="34" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="1.2" fill="#94a3b8">TUS DISPOSITIVOS</text>
+  <text x="362" y="34" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="1.2" fill="#94a3b8">RED PRIVADA</text>
+  <text x="682" y="34" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="1.2" fill="#94a3b8">HOMESERVER · PROXMOX VE</text>
+
+  <!-- Zona central sombreada (red privada) -->
+  <rect x="258" y="54" width="194" height="366" rx="12" fill="#131720" stroke="#2e3545" stroke-width="1" stroke-dasharray="4 4"/>
+  <rect x="281" y="66" width="148" height="24" rx="12" fill="#181d28" stroke="#2e3545" stroke-width="1"/>
+  <text x="355" y="82" text-anchor="middle" font-size="10.5" font-weight="600" fill="#cbd5e1">Sin puertos públicos</text>
+
+  <!-- COLUMNA IZQUIERDA: Móvil -->
+  <rect x="28" y="64" width="206" height="106" rx="12" fill="#151922" stroke="#2e3545" stroke-width="1.5"/>
+  <text x="44" y="90" font-size="13.5" font-weight="700" fill="#f4f4f5">Móvil</text>
+  <rect x="44" y="106" width="174" height="44" rx="8" fill="#102424" stroke="#2dd4bf" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="131" y="125" text-anchor="middle" font-size="12" font-weight="700" fill="#2dd4bf">Herdr app</text>
+  <text x="131" y="141" text-anchor="middle" font-size="10" fill="#99f6e4">Mismas conversaciones</text>
+
+  <!-- COLUMNA IZQUIERDA: PC / Portátil -->
+  <rect x="28" y="194" width="206" height="172" rx="12" fill="#151922" stroke="#2e3545" stroke-width="1.5"/>
+  <text x="44" y="220" font-size="13.5" font-weight="700" fill="#f4f4f5">PC / Portátil</text>
+  <rect x="44" y="236" width="174" height="46" rx="8" fill="#102424" stroke="#2dd4bf" stroke-opacity="0.55" stroke-width="1.2"/>
+  <text x="131" y="256" text-anchor="middle" font-size="12" font-weight="700" fill="#2dd4bf">Herdr app</text>
+  <text x="131" y="272" text-anchor="middle" font-size="10" fill="#99f6e4">Sesiones sincronizadas</text>
+
+  <rect x="44" y="296" width="174" height="52" rx="8" fill="#27131a" stroke="#e11d48" stroke-opacity="0.65" stroke-width="1.2"/>
+  <text x="131" y="317" text-anchor="middle" font-size="12" font-weight="700" fill="#fb7185">Navegador local</text>
+  <text x="131" y="335" text-anchor="middle" font-size="10.5" class="mono" fill="#fecdd3">localhost:&lt;puerto&gt;</text>
+
+  <!-- Nota SSH izq -->
+  <rect x="28" y="382" width="206" height="38" rx="10" fill="#151922" stroke="#2e3545" stroke-width="1"/>
+  <text x="131" y="399" text-anchor="middle" font-size="10.5" font-weight="600" fill="#e2e8f0">Clave SSH dedicada</text>
+  <text x="131" y="413" text-anchor="middle" font-size="10" class="mono" fill="#94a3b8">ssh mi-lxc</text>
+
+  <!-- COLUMNA DERECHA: Contenedor LXC dedicado -->
+  <rect x="472" y="54" width="420" height="366" rx="14" fill="#151922" stroke="#3b4457" stroke-width="1.6"/>
+  <!-- Cabecera LXC -->
+  <rect x="472" y="54" width="420" height="44" rx="14" fill="#1d2230"/>
+  <rect x="472" y="84" width="420" height="14" fill="#1d2230"/>
+  <line x1="472" y1="98" x2="892" y2="98" stroke="#2e3545" stroke-width="1"/>
+  <circle cx="492" cy="76" r="5" fill="#2dd4bf"/>
+  <text x="506" y="75" font-size="13" font-weight="700" fill="#f4f4f5">LXC dedicado · Agentes de IA</text>
+  <text x="506" y="89" font-size="9.8" fill="#94a3b8">Debian 13 · unprivileged · usuario no-root · onboot</text>
+
+  <!-- Bloque herdr-core -->
+  <rect x="492" y="110" width="380" height="58" rx="10" fill="#102424" stroke="#2dd4bf" stroke-opacity="0.7" stroke-width="1.5"/>
+  <text x="682" y="135" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2dd4bf">herdr-core (<tspan class="mono" font-size="12.5">hc</tspan>)</text>
+  <text x="682" y="154" text-anchor="middle" font-size="10.5" fill="#99f6e4">Servidor 24/7 · terminales vivos · notificaciones de estado</text>
+
+  <!-- Conectores verticales herdr-core -> agentes -->
+  <line x1="556" y1="168" x2="556" y2="190" stroke="#94a3b8" stroke-width="1.3" marker-end="url(#arrow-muted-d)"/>
+  <line x1="682" y1="168" x2="682" y2="190" stroke="#94a3b8" stroke-width="1.3" marker-end="url(#arrow-muted-d)"/>
+  <line x1="808" y1="168" x2="808" y2="190" stroke="#94a3b8" stroke-width="1.3" marker-end="url(#arrow-muted-d)"/>
+
+  <!-- Bloque Agentes de IA -->
+  <rect x="492" y="194" width="380" height="86" rx="10" fill="#11141c" stroke="#2e3545" stroke-width="1.2"/>
+  <text x="506" y="212" font-size="9.8" font-weight="700" letter-spacing="0.8" fill="#94a3b8">AGENTES EN PARALELO</text>
+
+  <rect x="506" y="220" width="110" height="48" rx="8" fill="#191e2a" stroke="#333c4f" stroke-width="1.2"/>
+  <text x="561" y="242" text-anchor="middle" font-size="11.5" font-weight="700" fill="#f4f4f5">Claude Code</text>
+  <text x="561" y="258" text-anchor="middle" font-size="9.5" fill="#94a3b8">CLI / sesiones</text>
+
+  <rect x="627" y="220" width="110" height="48" rx="8" fill="#191e2a" stroke="#333c4f" stroke-width="1.2"/>
+  <text x="682" y="242" text-anchor="middle" font-size="11.5" font-weight="700" fill="#f4f4f5">Antigravity</text>
+  <text x="682" y="258" text-anchor="middle" font-size="9.5" fill="#94a3b8">Gemini</text>
+
+  <rect x="748" y="220" width="110" height="48" rx="8" fill="#191e2a" stroke="#333c4f" stroke-width="1.2"/>
+  <text x="803" y="242" text-anchor="middle" font-size="11.5" font-weight="700" fill="#f4f4f5">OpenCode</text>
+  <text x="803" y="258" text-anchor="middle" font-size="9.5" fill="#94a3b8">CLI / multi-modelo</text>
+
+  <!-- Bloque dev server -->
+  <rect x="492" y="298" width="184" height="58" rx="10" fill="#27131a" stroke="#e11d48" stroke-opacity="0.75" stroke-width="1.4"/>
+  <text x="584" y="322" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fb7185">dev server · Docker</text>
+  <text x="584" y="340" text-anchor="middle" font-size="10.2" class="mono" fill="#fecdd3">127.0.0.1 (web, BBDD...)</text>
+
+  <!-- Bloque dotfiles -->
+  <rect x="688" y="298" width="184" height="58" rx="10" fill="#191e2a" stroke="#333c4f" stroke-width="1.2"/>
+  <text x="780" y="322" text-anchor="middle" font-size="12.5" font-weight="700" fill="#f4f4f5">Dotfiles</text>
+  <text x="780" y="340" text-anchor="middle" font-size="10" fill="#94a3b8">Reglas y skills enlazadas</text>
+
+  <!-- Badge aislamiento inferior -->
+  <rect x="492" y="372" width="380" height="32" rx="8" fill="#241219" stroke="#e11d48" stroke-opacity="0.4" stroke-width="1.1"/>
+  <text x="682" y="392" text-anchor="middle" font-size="10.5" font-weight="600" fill="#fda4af">Sin claves de Proxmox ni VPS · Sin puertos abiertos a la LAN</text>
+
+  <!-- FLECHAS DE RED -->
+  <!-- Móvil -> herdr-core (teal) -->
+  <path d="M 234 128 L 486 128" fill="none" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrow-teal-d)"/>
+  <!-- PC Herdr app -> herdr-core (teal) -->
+  <path d="M 234 259 L 278 259 L 278 148 L 486 148" fill="none" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrow-teal-d)"/>
+
+  <!-- Pill sobre flecha teal -->
+  <rect x="292" y="108" width="150" height="22" rx="11" fill="#151922" stroke="#2dd4bf" stroke-opacity="0.65" stroke-width="1.1"/>
+  <text x="367" y="123" text-anchor="middle" font-size="10" font-weight="700" fill="#2dd4bf">LAN / WireGuard + SSH</text>
+  <text x="372" y="167" text-anchor="middle" font-size="9.8" fill="#5eead4">Sesiones y avisos en tiempo real</text>
+
+  <!-- PC Navegador -> dev server (túnel SSH discontinua coral) -->
+  <path d="M 234 326 L 486 326" fill="none" stroke="#fb7185" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow-coral-d)"/>
+  <rect x="303" y="298" width="118" height="22" rx="11" fill="#151922" stroke="#fb7185" stroke-opacity="0.65" stroke-width="1.1"/>
+  <text x="362" y="313" text-anchor="middle" font-size="10" font-weight="700" fill="#fb7185">Túnel SSH (-L)</text>
+  <text x="362" y="344" text-anchor="middle" font-size="9.6" fill="#fda4af">Solo loopback local</text>
+
+  <!-- Pie -->
+  <text x="460" y="444" text-anchor="middle" font-size="10.5" fill="#71717a">Todo el tráfico se mantiene dentro de la red local o VPN (WireGuard) — ningún servicio expuesto a Internet</text>
+</svg>
