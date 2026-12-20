@@ -1,0 +1,195 @@
+---
+title: 'Agentes de IA 24/7 en mi homeserver con Proxmox y Herdr'
+pubDateTime: 2026-12-20T14:00:00Z
+description: 'Cómo tengo montado un contenedor LXC dedicado en Proxmox para ejecutar agentes de IA las 24 horas y controlarlos desde PC, portátil y móvil con Herdr.'
+author: 'Jorge Balibrea'
+image:
+  url: './cover.jpg'
+  alt: 'Agentes de IA 24/7 en un homeserver con Proxmox y Herdr'
+tags: ['proxmox', 'herdr', 'ia', 'servidor']
+---
+
+import arquitecturaLight from './arquitectura-light.svg';
+import arquitecturaDark from './arquitectura-dark.svg';
+
+En un artículo anterior te conté cómo monté mi [servidor casero con Proxmox y Docker](/blog/servidor-casero-proxmox-docker) para cacharrear y alojar servicios propios en casa. Con el tiempo ese mini-PC ha ido ganando un uso que al principio ni me planteaba: ser la casa permanente de mis agentes de IA de programación.
+
+El problema de ejecutarlos siempre en el ordenador principal es evidente en cuanto empiezas a lanzar tareas largas. Si apagas el PC para irte a dormir, cambias al portátil desde el sofá o sales de casa y quieres ver cómo va una refactorización, se corta el contexto o te toca dejar el equipo encendido solo por eso. La solución natural era aprovechar el homeserver que ya está encendido 24/7, darle a los agentes su propio contenedor aislado y usar una herramienta pensada para mantener esas sesiones vivas en cualquier dispositivo.
+
+## Arquitectura general
+
+La idea es sencilla: todo el trabajo pesado y los terminales persistentes viven en un contenedor LXC dedicado dentro de Proxmox. Yo me conecto a él desde el PC, el portátil o el móvil usando la app de **Herdr**, que habla por SSH con **`herdr-core` (`hc`)** corriendo en segundo plano dentro del contenedor.
+
+<img
+  src={arquitecturaLight.src}
+  alt="Diagrama de arquitectura de agentes de IA en homeserver con Proxmox y Herdr"
+  class="dark:hidden w-full rounded-xl border border-border-color my-6"
+/>
+
+<img
+  src={arquitecturaDark.src}
+  alt="Diagrama de arquitectura de agentes de IA en homeserver con Proxmox y Herdr"
+  class="hidden dark:block w-full rounded-xl border border-border-color my-6"
+/>
+
+Un punto clave desde el minuto uno: **no hay nada expuesto a Internet**. Solo se accede desde la red local de casa o mediante VPN con **WireGuard**. Y cuando necesito abrir en el navegador una web que se está ejecutando en desarrollo dentro del contenedor (como este mismo blog, `jbalibrea.dev`), uso un túnel SSH en lugar de abrir puertos a la LAN.
+
+## El contenedor LXC en Proxmox
+
+Podría haber instalado los agentes en el mismo LXC donde corro Docker o directamente en el host de Proxmox, pero preferí crear un contenedor LXC independiente por tres motivos:
+
+- **Aislamiento**: si un agente instala paquetes raros, llena el disco o rompe algo, solo afecta a ese contenedor y no a los servicios de casa.
+- **Recursos acotados**: puedo limitar CPU, RAM y disco fácilmente desde Proxmox y saber de un vistazo cuánto consume.
+- **Mantenimiento y backups**: hacer un snapshot antes de un cambio grande o rehacer el entorno desde cero lleva minutos.
+
+Las características con las que lo tengo levantado son bastante modestas y van sobradas para trabajar con varios repositorios y agentes a la vez:
+
+| Parámetro | Valor orientativo |
+| --- | --- |
+| Sistema base | Debian 13 (`debian-13-standard`) |
+| Tipo | Contenedor LXC *unprivileged* (`onboot: 1`, `nesting` y `keyctl` para Docker) |
+| Recursos | 2 cores, 8 GB RAM, 40 GB disco |
+| Usuario | Usuario normal sin `root` (ej. `<usuario>`) |
+| Acceso | SSH con clave dedicada (`ssh mi-lxc`), solo LAN / WireGuard |
+
+Con esto, entrar desde cualquier equipo del día a día es un simple `ssh mi-lxc`. Además, si en algún momento quiero trabajar de forma rápida desde el móvil, la VPN de WireGuard me deja en la misma red que en casa sin abrir puertos al exterior.
+
+Otra ventaja muy práctica de habilitar Docker dentro del propio contenedor LXC es que el entorno de desarrollo queda completamente autocontenido: cuando un proyecto necesita una base de datos (como PostgreSQL o Redis) u otro servicio auxiliar, puedo levantarlo directamente ahí con `docker compose up -d` escuchando solo en `127.0.0.1`, sin ensuciar ni tocar el resto de servicios del homeserver.
+
+<details>
+  <summary>Ejemplo de configuración SSH y puesta a punto base</summary>
+
+En el equipo cliente (PC o portátil), basta con añadir un alias en `~/.ssh/config` con una clave dedicada para este contenedor:
+
+```ssh-config
+Host mi-lxc
+  HostName <ip_lxc>
+  User <usuario>
+  IdentityFile ~/.ssh/<clave_ssh>
+  IdentitiesOnly yes
+```
+
+Y dentro del contenedor LXC, la base que instalo como usuario no-root es muy ligera:
+
+```bash
+# Herramientas esenciales y CLI de GitHub
+sudo apt update && sudo apt install -y git curl unzip build-essential
+gh auth login -h github.com -p https -w
+
+# Gestión de versiones de Node (por ejemplo con fnm)
+curl -fsSL https://fnm.vercel.app/install | bash
+fnm install --lts
+corepack enable pnpm
+
+# Opcional: instalar Docker y Docker Compose para levantar BBDD u otros servicios de desarrollo
+# (con el contenedor configurado con nesting=1 y keyctl=1 en Proxmox)
+
+# Instalar los agentes CLI que uses y herdr-core (hc)
+# Consulta la documentación oficial de cada herramienta para el instalador actual
+```
+
+> [!NOTE]
+> Aunque el LXC sea ligero, conviene reservarle una IP estática en el router (o por DHCP reservation) para que el alias `mi-lxc` no deje de funcionar tras un reinicio.
+
+</details>
+
+## De varios remotos sueltos a Herdr (y por qué uso la app)
+
+Antes de usar Herdr lo tenía montado con el modo remoto nativo de cada herramienta por separado: el remoto de **Claude Code**, el de **Antigravity / Gemini**, etc., conectándome desde la app nativa de cada uno. Aunque ese montaje funciona, al final acabas repartido entre distintas aplicaciones, manteniendo varios procesos remotos abiertos a la vez y con más fricción cada vez que quieres abrir una nueva sesión o cambiar de agente.
+
+Aquí es donde entra [Herdr](https://herdr.dev). Su arquitectura encaja muy bien con un homeserver porque separa la interfaz del motor que mantiene los terminales vivos:
+
+- En el **contenedor LXC** corre **`herdr-core` (`hc`)** por detrás, manteniendo los terminales y sesiones de los agentes activos aunque cierres el ordenador o pierdas cobertura.
+- En el **PC, portátil y móvil** conecto el homeserver como máquina remota añadiéndolo directamente desde la interfaz de **Herdr app** o con el comando `hc machine add mi-lxc`.
+
+De esta forma lo tengo **todo centralizado en un mismo sitio**: en la práctica me da la sensación de consumir menos recursos que tener varios remotos nativos corriendo a la vez y resulta muchísimo más cómodo crear nuevas sesiones o levantar agentes sobre la marcha.
+
+### Por qué uso Herdr app y no la TUI
+
+Al principio puede tentar tirar solo de la TUI por costumbre de terminal, pero en mi caso hay un motivo práctico definitivo para usar **Herdr app**: **es la única forma de tener exactamente las mismas conversaciones y sesiones en el PC, el portátil y el móvil**.
+
+Si trabajas desde la TUI, esas conversaciones no se comparten entre la TUI y la app. Así que si quiero empezar una tarea en el escritorio, revisar el avance desde el sofá con el portátil y aprobar un paso o responder una pregunta desde el móvil cuando no estoy en casa, pasar todo por la app apoyada en `herdr-core` en el homeserver es lo que realmente cierra el círculo.
+
+{/* TODO: añadir captura de Herdr app en PC/móvil aquí si quieres mostrar la interfaz real */}
+
+### Notificaciones y visibilidad de los agentes
+
+Además de centralizar todos los agentes en una sola interfaz, ves de un vistazo el estado de cada uno y recibes notificaciones cuando una tarea termina o cuando se queda bloqueado esperando tu confirmación. Puedes lanzar un cambio grande, ponerte con otra cosa y volver únicamente cuando realmente te necesita, sin ir saltando entre varias apps o pestañas.
+
+## Flujo multiagente y dotfiles compartidos
+
+No uso un único agente para todo. En el mismo contenedor LXC conviven **Claude Code**, **Gemini / Antigravity** y **OpenCode**, y voy alternando entre ellos según el tipo de tarea, el tamaño del cambio o la cuota disponible.
+
+El reto de tener tres agentes repartidos entre PC, portátil y homeserver es no acabar con instrucciones contradictorias en cada sitio. Para evitarlo tengo un repositorio privado de dotfiles (llamémoslo `mi-usuario/dotfiles-ia`) con:
+
+- Reglas globales compartidas (idioma de respuesta, normas de git, seguridad, estilo de código).
+- *Skills* reutilizables para tareas concretas del día a día.
+- Un pequeño script `install.sh` que crea enlaces simbólicos hacia la carpeta de configuración de cada agente en vez de duplicar ficheros a mano.
+
+```bash
+gh repo clone mi-usuario/dotfiles-ia ~/dotfiles-ia
+~/dotfiles-ia/install.sh --dry-run   # comprobar qué enlaces creará
+~/dotfiles-ia/install.sh             # aplicar los enlaces simbólicos
+```
+
+> [!TIP]
+> Nunca metas credenciales, tokens de sesión ni ficheros `.env` en tu repositorio de dotfiles. Los logins de GitHub (`gh`) y de cada agente se hacen una sola vez en cada máquina y nunca viajan en git.
+
+## Previsualizar webs en desarrollo desde el LXC (túnel SSH)
+
+Cuando un agente modifica un proyecto web dentro del contenedor —por ejemplo este mismo blog, `jbalibrea.dev`, que levanta Astro en el puerto `4321`—, necesito verlo en el navegador de mi PC para comprobar cómo queda.
+
+Lo fácil (y menos limpio) sería lanzar el servidor con `--host 0.0.0.0` y exponerlo a toda la LAN. Prefiero dejar el servidor escuchando únicamente en `127.0.0.1` dentro del contenedor y abrir un **túnel SSH** desde mi PC:
+
+```bash
+# Reenvía http://localhost:4321 de tu PC al puerto 4321 del LXC
+ssh -N -L 4321:localhost:4321 mi-lxc
+```
+
+Mientras esa terminal está abierta, puedo entrar a `http://localhost:4321` como si el proyecto estuviera corriendo en local, sin exponer ningún puerto en la red. Para no escribir el comando entero cada vez, tengo un atajo corto `tun` en la shell del PC:
+
+<details>
+  <summary>Función `tun` para `~/.zshrc` o `~/.bashrc`</summary>
+
+Admite un solo puerto (mismo puerto local y remoto) o dos si el local ya está ocupado por otro proyecto:
+
+```bash
+tun() {
+  local local_port="$1"
+  local remote_port="${2:-$1}"
+  if [[ -z "$local_port" ]]; then
+    echo "Uso: tun <puerto> [puerto_remoto]"
+    return 1
+  fi
+  echo "Túnel abierto: http://localhost:${local_port} -> mi-lxc:${remote_port}"
+  ssh -N -L "${local_port}:localhost:${remote_port}" mi-lxc
+}
+```
+
+Ejemplos de uso:
+
+```bash
+tun 4321        # localhost:4321 -> mi-lxc:4321
+tun 4322 4321   # localhost:4322 -> mi-lxc:4321 (si el 4321 ya está ocupado)
+```
+
+</details>
+
+## Seguridad: dar autonomía a los agentes sin regalar las llaves de casa
+
+Tener agentes ejecutando comandos de forma continua en un servidor merece parar cinco minutos y poner límites claros. Este es el conjunto mínimo de medidas con las que me siento cómodo:
+
+- **LXC *unprivileged* y usuario sin `root`**: el contenedor no corre con privilegios reales sobre el host Proxmox y el día a día se hace con un usuario estándar.
+- **Sin exposición a Internet**: ningún puerto abierto en el router ni subdominio público para el contenedor. Solo red local o WireGuard.
+- **Cero claves sensibles en el contenedor**: dentro del LXC **no existen claves SSH del host Proxmox ni de ningún VPS de producción**. Si algo sale mal o una dependencia hace lo que no debe, el radio de impacto queda contenido en el propio LXC.
+- **Tokens y claves revocables**: autenticación de GitHub por HTTPS revocable desde la web y una clave SSH distinta por cada equipo cliente (PC, portátil, móvil).
+- **Límites explícitos a los agentes**: tanto en la configuración de permisos como en las reglas globales prohíbo leer o modificar ficheros `.env` reales y ejecutar migraciones o escrituras en bases de datos sin mi confirmación expresa.
+
+> [!WARNING]
+> Evita lanzar agentes en modos que se saltan todas las confirmaciones (como `--dangerously-skip-permissions` o equivalentes) en máquinas con acceso a tus repositorios o a tokens con permisos de escritura. La comodidad de no pulsar «aprobar» no compensa el riesgo de que un comando mal interpretado borre trabajo o filtre secretos.
+
+## Conclusión
+
+Con un contenedor LXC bastante modesto en Proxmox y `herdr-core` por detrás, el homeserver deja de ser solo un cajón de servicios multimedia para convertirse en un entorno de desarrollo disponible a cualquier hora. Puedo lanzar una tarea larga, apagar el ordenador y seguirla sin fricción desde el portátil o el móvil en la app de Herdr, con las mismas conversaciones siempre a mano y manteniendo los accesos bajo llave.
+
+Si ya tienes un Proxmox corriendo en casa, montar un contenedor aislado para probar este flujo es rápido, reversible y te ahorra tener el PC principal encendido todo el día. ¡Espero que te dé ideas para montar el tuyo!
