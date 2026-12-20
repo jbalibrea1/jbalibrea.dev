@@ -255,7 +255,7 @@
 }
 
 #scrollable-nav.not-top .nav-shell {
-  @apply px-5 sm:px-7 lg:px-14 bg-surface/75 backdrop-blur-md border-border-color/80 shadow-lg;
+  @apply px-3.5 sm:px-7 lg:px-14 bg-surface/75 backdrop-blur-md border-border-color/80 shadow-lg;
 }
 
 #scrollable-nav[data-show='false'] {
