@@ -19,25 +19,25 @@ const navigationItems = [
 <header id={sticky ? 'scrollable-nav' : 'nav'} data-show="true">
   <div class="mx-auto w-full max-w-[68rem] px-2 sm:px-4">
     <nav
-      class="nav-shell flex items-center justify-between gap-4 py-2.5 my-1"
+      class="nav-shell flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3.5 gap-y-2 py-2 sm:py-2.5 my-1"
       aria-label="Navegación principal"
       transition:name="header"
     >
       <a
         href="/"
-        class="inline-flex items-center gap-2 font-title text-base sm:text-lg font-bold tracking-tight text-text-color hover:text-accent transition-colors shrink-0"
+        class="order-1 inline-flex items-center gap-2 font-title text-base sm:text-lg font-bold tracking-tight text-text-color hover:text-accent transition-colors shrink-0"
       >
         <span class="size-2 rounded-full bg-accent" aria-hidden="true"></span>
         <span>jbalibrea.dev</span>
       </a>
-      <ul class="flex items-center gap-1 sm:gap-1.5">
+      <ul class="order-3 sm:order-2 sm:ms-auto flex w-full sm:w-auto items-center justify-between sm:justify-start gap-1 sm:gap-1.5 border-t border-border-color/50 pt-1.5 sm:border-t-0 sm:pt-0">
         {navigationItems.map((item) => (
-          <li>
+          <li class="flex-1 sm:flex-none">
             <a
               href={item.href}
               aria-current={item.active ? 'page' : undefined}
               class:list={[
-                'inline-flex items-center rounded-lg px-2.5 sm:px-3 py-1.5 text-sm font-medium transition-colors',
+                'inline-flex w-full sm:w-auto items-center justify-center rounded-lg px-2.5 sm:px-3 py-1.5 text-sm font-medium transition-colors whitespace-nowrap',
                 item.active
                   ? 'bg-surface-2 text-text-color shadow-2xs'
                   : 'text-text-muted hover:bg-surface hover:text-text-color',
@@ -47,10 +47,10 @@ const navigationItems = [
             </a>
           </li>
         ))}
-        <li class="ms-1 sm:ms-2 flex items-center">
-          <ThemeIcon />
-        </li>
       </ul>
+      <div class="order-2 sm:order-3 flex items-center shrink-0">
+        <ThemeIcon />
+      </div>
     </nav>
   </div>
 </header>
