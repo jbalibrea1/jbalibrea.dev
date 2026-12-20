@@ -1,0 +1,137 @@
+---
+title: 'De Windows a Omarchy: mi viaje por Linux hasta dar con mi escritorio definitivo'
+pubDateTime: 2026-12-20T22:30:00Z
+description: 'Mi recorrido desde Windows (y WSL en el trabajo), Ubuntu con i3, un breve distro-hopping, Arch Linux y EndeavourOS hasta aterrizar en Omarchy y Hyprland.'
+author: 'Jorge Balibrea'
+image:
+  url: './cover.jpg'
+  alt: 'Escritorio Linux minimalista con estética Tokyo Night representando el paso de Windows a Omarchy'
+tags: ['linux', 'omarchy', 'arch', 'hyprland']
+---
+
+import PostSoundtrack from '@components/PostSoundtrack.astro';
+import recorridoLight from './recorrido-light.svg';
+import recorridoDark from './recorrido-dark.svg';
+
+Cualquiera que programe y tenga un mínimo de curiosidad por su entorno de trabajo ha pasado por la misma fase: ir probando distintos sistemas operativos intentando encontrar ese equilibrio raro entre rendimiento, comodidad y ganas de no pasarse el domingo arreglando ficheros de configuración. En mi caso, el viaje me ha llevado desde Windows (que sigo usando en el trabajo con WSL) hasta **Omarchy**, pasando por Ubuntu (y más adelante Ubuntu con `i3`), un breve *distro-hopping*, Arch Linux puro y una larga etapa en EndeavourOS.
+
+Y te adelanto el final: por primera vez en mucho tiempo no tengo ninguna gana de cambiar. De hecho, parte del flechazo con Omarchy tuvo hasta banda sonora — *"We Can Fix Everything (The Ultimate Machine)"* —, así que si tu navegador lo permite arrancará sonando flojito de fondo. Puedes pausarla, ajustar el volumen o cerrarla cuando quieras desde el minireproductor de abajo a la izquierda (o darle al play en un clic si el navegador la dejó en pausa).
+
+<PostSoundtrack
+  videoId="m4xEY0hbkSk"
+  title="We Can Fix Everything (The Ultimate Machine)"
+  artist="Kevin Koontz / REARRANGED · Loop 1h"
+  label="Banda sonora del post"
+  defaultVolume={18}
+  autoplay={true}
+/>
+
+## El camino hasta aquí: de Windows a Arch
+
+Antes de entrar a fondo en Omarchy merece la pena repasar brevemente de dónde vengo, porque cada etapa me enseñó qué quería y, sobre todo, qué no estaba dispuesto a seguir aguantando en mi escritorio del día a día.
+
+<img
+  src={recorridoLight.src}
+  alt="Diagrama de evolución de sistemas operativos desde Windows hasta Omarchy"
+  class="dark:hidden w-full rounded-xl border border-border-color my-6"
+/>
+
+<img
+  src={recorridoDark.src}
+  alt="Diagrama de evolución de sistemas operativos desde Windows hasta Omarchy"
+  class="hidden dark:block w-full rounded-xl border border-border-color my-6"
+/>
+
+### Windows (y WSL en el trabajo)
+
+Como casi todo el mundo, empecé en Windows. En el trabajo, de hecho, **lo he usado y lo sigo usando mucho junto con WSL**, y para ese día a día laboral cumple de sobra: te da acceso al ecosistema Linux para programar sin salir de un entorno corporativo.
+
+En casa es otra historia. Cuando no estás atado al equipo del curro empiezan a pesar cosas muy concretas: el *bloat* acumulado, la telemetría y la sensación de que el sistema añade fricción innecesaria frente a tener Linux nativo. Aun así, no lo he borrado del todo: sigo manteniendo un *dual boot* para algún juego con *anticheat* estricto o software muy puntual que no tiene alternativa decente en Linux.
+
+### Ubuntu, `i3` y un breve *distro-hopping*
+
+Ubuntu fue mi puerta de entrada natural a Linux. No me metí en nada raro de primeras: estuve usando Ubuntu con su escritorio normal y, aunque al principio todo resulta cómodo, con el tiempo acabaron chirriándome dos clásicos: paquetes algo más atrasados de lo que me gustaría y el empuje constante hacia *snaps*.
+
+El verdadero clic llegó más adelante, cuando **descubrí `i3` dentro de Ubuntu**. Probar un gestor de ventanas *tiling* guiado por teclado me voló la cabeza: moverte entre espacios de trabajo, abrir terminales y repartir la pantalla sin levantar las manos del teclado es de esas cosas que, cuando te acostumbras, ya no quieres perder. El problema era el de siempre: funcionalmente me encantaba, pero dejarlo bonito, coherente y agradable de mirar a mano daba una pereza enorme.
+
+Por medio también hice un poco de *distro-hopping* muy fugaz probando **Pop!_OS** y **Kali**, aunque fue literalmente *nada y menos*: lo justo para curiosear y confirmar que quería algo más ligero y directo.
+
+### Arch Linux puro: mucho aprendizaje y demasiado mantenimiento
+
+El paso lógico tras querer paquetes frescos y más control fue irme a Arch Linux puro. `pacman`, el AUR, la wiki y esa sensación de saber exactamente qué tienes instalado son una maravilla. Se aprende un montón.
+
+Pero también tiene una trampa muy real: es facilísimo acabar pasando más tiempo manteniendo *dotfiles*, ajustando barras, notificaciones, lanzadores y temas a mano que programando de verdad. Al final, un escritorio tiene que quitarte trabajo, no convertirse en un segundo proyecto que hay que mantener vivo cada semana.
+
+### EndeavourOS: mucho tiempo contento y la excusa perfecta
+
+Con EndeavourOS encontré justo el punto intermedio que buscaba en aquel momento: toda la base Arch y el acceso al AUR, pero con una instalación mucho más directa y sin tanta fricción inicial. **Estuve ahí mucho tiempo y la verdad es que me fue genial** en el día a día.
+
+El cambio no llegó por un drama ni porque dejara de gustarme, sino por un detalle menor: **una actualización me fastidió la reanudación al suspender el PC**. Sin más bombo: seguramente se habría arreglado en una actualización posterior, pero coincidió en el momento justo y fue **la excusa perfecta para saltar a Omarchy y probar Hyprland**.
+
+## Omarchy: por qué esta vez sí siento que es la definitiva
+
+Ahí apareció [Omarchy](https://omarchy.org), el sistema operativo creado por David Heinemeier Hansson (DHH) y el equipo de 37signals. Sobre el papel sonaba justo a lo que llevaba tiempo buscando sin terminar de encontrarlo montado en una sola pieza: **Arch Linux + Hyprland + una shell cuidada (Quickshell)**, todo pensado para trabajar desde el teclado y listo desde el primer arranque.
+
+### Filosofía *omakase*: Arch + Hyprland sin empezar desde cero
+
+El concepto detrás de Omarchy es el mismo que hizo popular a *omakase* en su versión previa para Ubuntu (*Omakub*): *«me lo dejo al gusto del chef»*. En lugar de soltarte una pantalla en negro con Hyprland y decirte que te montes tú la barra, el bloqueo de pantalla, el portapapeles, los temas y las notificaciones, te entrega un escritorio completo, coherente y bien diseñado desde el minuto uno.
+
+Para mí, eso ha sido un antes y un después — y la mejor forma posible de estrenar **Hyprland**. **Recupera exactamente lo que añoraba de `i3`** — la velocidad, el orden automático de ventanas y no depender del ratón — pero con una interfaz moderna, animaciones suaves y un nivel de pulido que yo habría tardado semanas en replicar (y que seguramente habría dejado a medias).
+
+### Dejarme llevar (y cómo la IA cambia las reglas)
+
+Algo que me sorprendió de mí mismo con Omarchy es que **apenas lo he personalizado**. En otras distros mi instinto siempre era empezar a tocar cosas antes incluso de terminar de instalar las aplicaciones básicas. Aquí he hecho justo lo contrario: me he dejado llevar por su configuración y sus atajos de teclado por defecto, dándome tiempo para adaptarme a la propuesta original.
+
+Y cuando sí he necesitado cambiar algún detalle o ajustar algo a mi manera, **la integración nativa con agentes de IA lo ha hecho increíblemente fácil**. En lugar de abrir veinte pestañas buscando qué línea de configuración tocar en Hyprland o en la shell, se lo pides directamente al agente y lo dejas resuelto en un momento.
+
+Ese es precisamente el espíritu del lema de la distro — *"We can fix everything"* — y de la canción *"We Can Fix Everything (The Ultimate Machine)"* que te dejé al principio: hoy ya no tienes que resignarte a los pequeños roces de tu sistema operativo ni dedicar una tarde entera a resolverlos. Además, esa forma de trabajar encaja de lujo con el flujo con agentes que ya conté en [agentes de IA 24/7 en mi homeserver con Proxmox y Herdr](/blog/agentes-ia-homeserver-proxmox-herdr).
+
+### Estética y temas globales sin pelearse con *dotfiles*
+
+Uno de los detalles que más se disfrutan en el día a día es lo bien resuelto que está el sistema visual. Omarchy incluye un cambio de **temas globales** que actualiza de golpe todo el escritorio — terminal, ventanas, barra superior, lanzador y acentos — sin que tengas que ir editando cinco archivos distintos para que los colores no se peguen entre sí.
+
+Entre las fuentes elegidas, las animaciones sutiles de Hyprland y la coherencia entre cada pieza, la sensación al sentarte delante del PC es muy distinta a la de un `i3` espartano montado a parches. Todo está donde esperas que esté y, además, entra por los ojos.
+
+{/* TODO: añadir captura real de tu escritorio Omarchy aquí */}
+
+### Entorno de desarrollo *out-of-the-box*
+
+Al estar pensado por y para desarrolladores, arrancar una instalación limpia y ponerte a programar es cuestión de minutos:
+
+- **Base Arch + AUR**: sigues teniendo paquetes al día y acceso a prácticamente cualquier herramienta moderna sin pelearte con repositorios antiguos ni *snaps*.
+- **Terminal y editor listos**: terminal ágil, Neovim preconfigurado y utilidades CLI pensadas para trabajar rápido desde el primer día.
+- **Docker y herramientas del día a día**: todo lo que necesitas para levantar servicios, escribir código o gestionar notas sin pasar media mañana instalando dependencias básicas.
+- **Agentes CLI integrados**: accesos directos y flujos preparados para trabajar con agentes de IA como una parte más del sistema, no como un añadido externo.
+
+### Estabilidad, actualizaciones y red de seguridad
+
+Una de las dudas lógicas al usar una distribución basada en Arch es qué pasa cuando una actualización sale torcida o haces algún cambio que rompe algo. En Omarchy eso está muy bien cubierto gracias a **snapshots del sistema con Snapper integrados en el gestor de arranque (Limine)**: si algo no arranca bien o una prueba se te va de las manos, vuelves atrás desde el propio menú de arranque en segundos.
+
+En el uso diario la sensación es de mucha solidez. Y si alguna vez una actualización de una *rolling release* mete la pata en algo puntual (como un fallo al reanudar de la suspensión), tener snapshots integrados te quita el miedo: vuelves al estado anterior en segundos y sigues trabajando.
+
+## Lo que conviene saber antes de probarlo
+
+Aunque estoy encantado con Omarchy, tampoco voy a venderte que sea para todo el mundo ni que no tenga sus particularidades:
+
+- **Curva de aprendizaje de atajos**: si nunca has usado un *tiling window manager* como `i3` o Hyprland, los primeros días requieren un poco de paciencia hasta que tus dedos memorizan los atajos básicos. Merece mucho la pena, pero no es instantáneo.
+- **Es muy *opinionated***: la gracia de Omarchy está precisamente en dejar que tome decisiones por ti. Si lo primero que haces es desmontarlo entero para meterle tus propias herramientas y rehacer la shell, pierdes buena parte de su ventaja.
+- **Juegos con *anticheat* y apps propietarias**: esto no es un defecto de Omarchy sino de Linux en general. Si juegas a títulos con *anticheat* a nivel de kernel o dependes de alguna aplicación exclusiva de Windows, mantener un *dual boot* sigue siendo la opción más sensata y sin dramas.
+
+> [!TIP]
+> Si te pica la curiosidad y vienes de Windows o de una distro tradicional, dale al menos una o dos semanas usando los atajos por defecto de Omarchy antes de ponerte a personalizar. En cuanto coges memoria muscular, cuesta mucho volver atrás.
+
+## Resumen del recorrido
+
+Visto en perspectiva, cada salto tenía todo el sentido en su momento:
+
+| Etapa | Lo mejor | Por qué cambié / situación actual |
+| --- | --- | --- |
+| **Windows** | Compatibilidad total y buen combo con WSL | En casa prefiero Linux nativo; lo sigo usando en el curro (WSL) y en *dual boot* puntual |
+| **Ubuntu → `i3`** | Entrada amable a Linux y descubrimiento del *tiling* | Paquetes algo viejos, *snaps* y estética espartana (y un breve paso por Pop!_OS y Kali) |
+| **Arch Linux** | Control absoluto, wiki brutal y acceso al AUR | Demasiado tiempo manteniendo *dotfiles*, barra y configuración a mano |
+| **EndeavourOS** | Larga etapa estable y cómoda sobre base Arch | Una actualización fastidió la suspensión: excusa perfecta para saltar a Omarchy y probar Hyprland |
+| **Omarchy** | Filosofía *omakase*, estética cuidada, Hyprland tipo `i3` e IA integrada | Mi escritorio definitivo actual |
+
+Después de pasar por todos esos sistemas operativos, mi conclusión es bastante sencilla: el mejor entorno para programar no es el que más libertad teórica te da si te obliga a pasarte horas manteniéndolo, ni el que te lo da todo hecho a base de *bloat*. Es el que combina velocidad desde el teclado, una interfaz que da gusto mirar y las herramientas listas para ponerte a construir.
+
+Para mí, hoy ese equilibrio tiene nombre propio: **Omarchy**.

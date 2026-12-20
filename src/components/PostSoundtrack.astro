@@ -1,0 +1,1080 @@
+---
+interface Props {
+  videoId: string;
+  title: string;
+  artist?: string;
+  label?: string;
+  defaultVolume?: number;
+  autoplay?: boolean;
+}
+
+const {
+  videoId,
+  title,
+  artist,
+  label = 'Banda sonora del post',
+  defaultVolume = 18,
+  autoplay = true,
+} = Astro.props;
+
+const initialVolume = Math.max(0, Math.min(100, Math.round(defaultVolume)));
+const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+---
+
+<aside
+  class="post-soundtrack not-prose my-6 rounded-xl border border-border-color bg-surface/80 p-4 transition-colors"
+  aria-label={label}
+  data-soundtrack
+  data-video-id={videoId}
+  data-video-title={title}
+  data-default-volume={String(initialVolume)}
+  data-autoplay={String(autoplay)}
+>
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex min-w-0 items-start gap-3">
+      <div
+        class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border-color bg-surface-2 text-accent-2"
+        aria-hidden="true"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="size-5"
+        >
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <p class="m-0 font-mono text-[11px] uppercase tracking-[0.14em] text-text-subtle">
+          {label}
+        </p>
+        <p class="m-0 mt-0.5 truncate text-sm font-semibold text-text-color">
+          {title}
+        </p>
+        {artist && <p class="m-0 text-xs text-text-muted">{artist}</p>}
+      </div>
+    </div>
+
+    <div class="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap">
+      <button
+        type="button"
+        data-inline-toggle
+        aria-pressed="false"
+        class="inline-flex items-center gap-1.5 rounded-lg bg-accent-bg px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-2"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          class="size-3.5"
+          aria-hidden="true"
+          data-inline-icon-play
+        >
+          <path d="M8 5.14v14l11-7-11-7z"></path>
+        </svg>
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          class="hidden size-3.5"
+          aria-hidden="true"
+          data-inline-icon-pause
+        >
+          <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+          <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+        </svg>
+        <span data-inline-label>Reproducir</span>
+      </button>
+      <a
+        href={youtubeUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center rounded-lg border border-border-color bg-surface-2/60 px-2.5 py-1.5 text-xs font-medium text-text-muted transition-colors hover:border-accent-2/50 hover:text-text-color"
+      >
+        Abrir en YouTube
+      </a>
+    </div>
+  </div>
+</aside>
+
+<div
+  data-soundtrack-mini
+  data-video-open="false"
+  data-popover-open="false"
+  data-playing="false"
+  data-muted="false"
+  hidden
+  aria-label="Minireproductor de banda sonora"
+  role="region"
+  class="fixed bottom-5 left-5 sm:left-8 z-40"
+>
+  <div
+    data-mini-video-wrap
+    class="fixed -left-[9999px] top-0 h-[126px] w-[224px] overflow-hidden rounded-xl border border-border-color bg-surface/95 opacity-0 shadow-lg backdrop-blur-md pointer-events-none"
+  >
+    <div data-mini-player-mount class="h-[135px] w-full bg-bg-color"></div>
+    <div
+      data-video-caption
+      hidden
+      class="border-t border-border-color px-2.5 py-1.5"
+    >
+      <span
+        data-video-caption-title
+        class="block truncate text-xs font-semibold text-text-color"
+      ></span>
+      <span
+        data-video-caption-status
+        class="block truncate text-[11px] text-text-muted"
+      ></span>
+    </div>
+  </div>
+
+  <div
+    data-mini-popover
+    hidden
+    class="mb-2 w-60 overflow-hidden rounded-xl border border-border-color bg-surface/95 p-2.5 shadow-lg backdrop-blur-md"
+  >
+    <div class="mb-2 min-w-0">
+      <span
+        data-popover-title
+        class="block truncate text-xs font-semibold text-text-color"
+      ></span>
+      <span
+        data-popover-status
+        class="block truncate text-[11px] text-text-muted"
+      ></span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        data-mini-mute
+        aria-pressed="false"
+        aria-label="Silenciar"
+        class="flex size-7 shrink-0 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-2 hover:text-text-color focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-2"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="size-4"
+          aria-hidden="true"
+          data-icon-vol-on
+        >
+          <path d="M11 5 6 9H2v6h4l5 4V5z"></path>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="hidden size-4"
+          aria-hidden="true"
+          data-icon-vol-off
+        >
+          <path d="M11 5 6 9H2v6h4l5 4V5z"></path>
+          <line x1="22" y1="9" x2="16" y2="15"></line>
+          <line x1="16" y1="9" x2="22" y2="15"></line>
+        </svg>
+      </button>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        value={initialVolume}
+        data-mini-volume
+        aria-label="Volumen"
+        class="min-w-0 w-full flex-1 cursor-pointer accent-accent"
+      />
+      <span
+        data-popover-vol
+        class="w-9 shrink-0 text-right font-mono text-[11px] tabular-nums text-text-muted"
+      ></span>
+    </div>
+  </div>
+
+  <div class="group/pill relative inline-flex h-10 items-center gap-1 rounded-full border border-border-color bg-surface/90 px-1.5 shadow-lg backdrop-blur-md">
+    <div
+      data-mini-tooltip
+      role="tooltip"
+      class="pointer-events-none absolute bottom-full left-0 mb-2 max-w-[230px] translate-y-1 rounded-lg border border-border-color bg-surface/95 px-2.5 py-1.5 opacity-0 shadow-md backdrop-blur-md transition-all duration-150 group-hover/pill:translate-y-0 group-hover/pill:opacity-100 group-focus-within/pill:translate-y-0 group-focus-within/pill:opacity-100"
+    >
+      <span
+        data-tooltip-title
+        class="block truncate text-xs font-semibold text-text-color"
+      ></span>
+      <span
+        data-tooltip-status
+        class="block truncate text-[11px] text-text-muted"
+      ></span>
+    </div>
+
+    <button
+      type="button"
+      data-mini-play
+      aria-pressed="false"
+      aria-label="Reproducir"
+      class="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-bg text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-2"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        class="size-3 translate-x-[0.5px]"
+        aria-hidden="true"
+        data-mini-icon-play
+      >
+        <path d="M8 5.14v14l11-7-11-7z"></path>
+      </svg>
+      <svg
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        class="hidden size-3"
+        aria-hidden="true"
+        data-mini-icon-pause
+      >
+        <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+        <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+      </svg>
+    </button>
+
+    <div
+      data-mini-eq
+      class="mini-eq flex h-3.5 shrink-0 items-end gap-[2px] px-1"
+      aria-hidden="true"
+    >
+      <span class="mini-eq-bar"></span>
+      <span class="mini-eq-bar"></span>
+      <span class="mini-eq-bar"></span>
+    </div>
+
+    <button
+      type="button"
+      data-mini-popover-toggle
+      aria-expanded="false"
+      aria-label="Controles de volumen"
+      class="flex size-7 shrink-0 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-2 hover:text-text-color focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-2"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="size-3.5"
+        aria-hidden="true"
+        data-icon-pill-vol-on
+      >
+        <path d="M11 5 6 9H2v6h4l5 4V5z"></path>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      </svg>
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="hidden size-3.5"
+        aria-hidden="true"
+        data-icon-pill-vol-off
+      >
+        <path d="M11 5 6 9H2v6h4l5 4V5z"></path>
+        <line x1="22" y1="9" x2="16" y2="15"></line>
+        <line x1="16" y1="9" x2="22" y2="15"></line>
+      </svg>
+    </button>
+
+    <button
+      type="button"
+      data-mini-video-toggle
+      aria-expanded="false"
+      aria-label="Mostrar vídeo"
+      class="flex size-7 shrink-0 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-2 hover:text-text-color focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-2"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="size-3.5"
+        aria-hidden="true"
+      >
+        <rect x="2" y="5" width="15" height="14" rx="2"></rect>
+        <path d="m17 10 5-3v10l-5-3z"></path>
+      </svg>
+    </button>
+
+    <button
+      type="button"
+      data-mini-close
+      aria-label="Cerrar minireproductor"
+      class="flex size-6 shrink-0 items-center justify-center rounded-full text-text-subtle transition-colors hover:bg-surface-2 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-2"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        class="size-3.5"
+        aria-hidden="true"
+      >
+        <path d="M18 6 6 18"></path>
+        <path d="m6 6 12 12"></path>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  interface YTPlayer {
+    playVideo: () => void;
+    pauseVideo: () => void;
+    setVolume: (volume: number) => void;
+    mute: () => void;
+    unMute: () => void;
+    isMuted: () => boolean;
+    getPlayerState: () => number;
+    getIframe: () => HTMLIFrameElement;
+    destroy: () => void;
+  }
+
+  interface YTPlayerEvent {
+    target: YTPlayer;
+  }
+
+  interface YTStateChangeEvent {
+    target: YTPlayer;
+    data: number;
+  }
+
+  interface YTPlayerOptions {
+    host: string;
+    videoId: string;
+    width: string;
+    height: string;
+    playerVars: {
+      autoplay: 0 | 1;
+      rel: 0;
+      modestbranding: 1;
+      playsinline: 1;
+      enablejsapi: 1;
+      origin: string;
+    };
+    events: {
+      onReady: (event: YTPlayerEvent) => void;
+      onStateChange: (event: YTStateChangeEvent) => void;
+      onError: () => void;
+    };
+  }
+
+  interface YTGlobal {
+    Player: new (element: HTMLElement, options: YTPlayerOptions) => YTPlayer;
+  }
+
+  declare global {
+    interface Window {
+      YT?: YTGlobal;
+      onYouTubeIframeAPIReady?: () => void;
+    }
+  }
+
+  const YT_ENDED = 0;
+  const YT_PLAYING = 1;
+  const YT_PAUSED = 2;
+  const YT_BUFFERING = 3;
+
+  const VIDEO_WRAP_HIDDEN = [
+    'fixed',
+    '-left-[9999px]',
+    'top-0',
+    'h-[126px]',
+    'w-[224px]',
+    'opacity-0',
+    'pointer-events-none',
+  ];
+  const VIDEO_WRAP_VISIBLE = ['mb-2', 'w-60'];
+
+  let ytApiPromise: Promise<YTGlobal> | null = null;
+  let controller: AbortController | null = null;
+  let activePlayer: YTPlayer | null = null;
+  let activeMini: HTMLElement | null = null;
+  let fadeTimer: number | null = null;
+  let fallbackTimer: number | null = null;
+  let sessionGeneration = 0;
+
+  function loadYouTubeApi(): Promise<YTGlobal> {
+    if (window.YT?.Player) {
+      return Promise.resolve(window.YT);
+    }
+    if (ytApiPromise) return ytApiPromise;
+
+    ytApiPromise = new Promise<YTGlobal>((resolve, reject) => {
+      const previousCallback = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        previousCallback?.();
+        if (window.YT?.Player) {
+          resolve(window.YT);
+        } else {
+          ytApiPromise = null;
+          reject(new Error('YouTube IFrame API no disponible'));
+        }
+      };
+
+      const existing = document.querySelector<HTMLScriptElement>(
+        'script[src="https://www.youtube.com/iframe_api"]',
+      );
+      if (existing) return;
+
+      const script = document.createElement('script');
+      script.src = 'https://www.youtube.com/iframe_api';
+      script.async = true;
+      script.onerror = () => {
+        ytApiPromise = null;
+        reject(new Error('No se pudo cargar la API de YouTube'));
+      };
+      document.head.appendChild(script);
+    });
+
+    return ytApiPromise;
+  }
+
+  function clearTimers() {
+    if (fadeTimer !== null) {
+      window.clearInterval(fadeTimer);
+      fadeTimer = null;
+    }
+    if (fallbackTimer !== null) {
+      window.clearTimeout(fallbackTimer);
+      fallbackTimer = null;
+    }
+  }
+
+  function isDismissed(videoId: string): boolean {
+    try {
+      return sessionStorage.getItem(`soundtrack-dismissed:${videoId}`) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  function setDismissed(videoId: string, dismissed: boolean) {
+    try {
+      const key = `soundtrack-dismissed:${videoId}`;
+      if (dismissed) {
+        sessionStorage.setItem(key, '1');
+      } else {
+        sessionStorage.removeItem(key);
+      }
+    } catch {
+      // sessionStorage no disponible
+    }
+  }
+
+  function cleanup() {
+    sessionGeneration += 1;
+    clearTimers();
+    controller?.abort();
+    controller = null;
+
+    if (activePlayer) {
+      try {
+        activePlayer.pauseVideo();
+        activePlayer.destroy();
+      } catch {
+        // el iframe ya no existe
+      }
+      activePlayer = null;
+    }
+
+    if (activeMini) {
+      activeMini.hidden = true;
+      activeMini = null;
+    }
+  }
+
+  document.addEventListener('astro:before-swap', cleanup);
+
+  document.addEventListener('astro:page-load', () => {
+    cleanup();
+
+    const card = document.querySelector<HTMLElement>('[data-soundtrack]');
+    const mini = document.querySelector<HTMLElement>('[data-soundtrack-mini]');
+    if (!card || !mini) return;
+
+    const videoId = card.dataset.videoId;
+    const videoTitle = card.dataset.videoTitle ?? 'Banda sonora';
+    const rawVolume = Number(card.dataset.defaultVolume ?? '18');
+    const shouldAutoplay = card.dataset.autoplay !== 'false';
+    if (!videoId) return;
+
+    const inlineToggle = card.querySelector<HTMLButtonElement>(
+      '[data-inline-toggle]',
+    );
+    const inlineLabel = card.querySelector<HTMLElement>('[data-inline-label]');
+    const inlineIconPlay = card.querySelector<SVGElement>(
+      '[data-inline-icon-play]',
+    );
+    const inlineIconPause = card.querySelector<SVGElement>(
+      '[data-inline-icon-pause]',
+    );
+
+    const miniPlay = mini.querySelector<HTMLButtonElement>('[data-mini-play]');
+    const miniIconPlay = mini.querySelector<SVGElement>(
+      '[data-mini-icon-play]',
+    );
+    const miniIconPause = mini.querySelector<SVGElement>(
+      '[data-mini-icon-pause]',
+    );
+    const miniTooltip = mini.querySelector<HTMLElement>('[data-mini-tooltip]');
+    const tooltipTitle = mini.querySelector<HTMLElement>(
+      '[data-tooltip-title]',
+    );
+    const tooltipStatus = mini.querySelector<HTMLElement>(
+      '[data-tooltip-status]',
+    );
+    const miniPopover = mini.querySelector<HTMLElement>('[data-mini-popover]');
+    const miniPopoverToggle = mini.querySelector<HTMLButtonElement>(
+      '[data-mini-popover-toggle]',
+    );
+    const iconPillVolOn = mini.querySelector<SVGElement>(
+      '[data-icon-pill-vol-on]',
+    );
+    const iconPillVolOff = mini.querySelector<SVGElement>(
+      '[data-icon-pill-vol-off]',
+    );
+    const popoverTitle = mini.querySelector<HTMLElement>(
+      '[data-popover-title]',
+    );
+    const popoverStatus = mini.querySelector<HTMLElement>(
+      '[data-popover-status]',
+    );
+    const popoverVol = mini.querySelector<HTMLElement>('[data-popover-vol]');
+    const miniMute = mini.querySelector<HTMLButtonElement>('[data-mini-mute]');
+    const iconVolOn = mini.querySelector<SVGElement>('[data-icon-vol-on]');
+    const iconVolOff = mini.querySelector<SVGElement>('[data-icon-vol-off]');
+    const miniVolume =
+      mini.querySelector<HTMLInputElement>('[data-mini-volume]');
+    const miniVideoWrap = mini.querySelector<HTMLElement>(
+      '[data-mini-video-wrap]',
+    );
+    const videoCaption = mini.querySelector<HTMLElement>(
+      '[data-video-caption]',
+    );
+    const videoCaptionTitle = mini.querySelector<HTMLElement>(
+      '[data-video-caption-title]',
+    );
+    const videoCaptionStatus = mini.querySelector<HTMLElement>(
+      '[data-video-caption-status]',
+    );
+    const miniVideoToggle = mini.querySelector<HTMLButtonElement>(
+      '[data-mini-video-toggle]',
+    );
+    const miniClose =
+      mini.querySelector<HTMLButtonElement>('[data-mini-close]');
+    const playerMount = mini.querySelector<HTMLElement>(
+      '[data-mini-player-mount]',
+    );
+
+    if (!playerMount) return;
+
+    const currentGen = sessionGeneration;
+    activeMini = mini;
+    controller = new AbortController();
+    const { signal } = controller;
+
+    let currentVolume = Number.isFinite(rawVolume)
+      ? Math.max(0, Math.min(100, Math.round(rawVolume)))
+      : 18;
+    let isMuted = false;
+    let isPlaying = false;
+    let isReady = false;
+    let isOpen = false;
+    let isPopoverOpen = false;
+    let isVideoOpen = false;
+    let needsFadeIn = shouldAutoplay;
+    let hasError = false;
+    let pendingPlayOnReady = false;
+    let initStarted = false;
+
+    if (tooltipTitle) tooltipTitle.textContent = videoTitle;
+    if (popoverTitle) popoverTitle.textContent = videoTitle;
+    if (videoCaptionTitle) videoCaptionTitle.textContent = videoTitle;
+    if (miniVolume) miniVolume.value = String(currentVolume);
+
+    const syncTooltipVisibility = () => {
+      if (!miniTooltip) return;
+      miniTooltip.hidden = isPopoverOpen || isVideoOpen;
+    };
+
+    const setIframeTabIndex = (open: boolean) => {
+      if (!activePlayer) return;
+      try {
+        activePlayer.getIframe().setAttribute('tabindex', open ? '0' : '-1');
+      } catch {
+        // iframe todavía no montado
+      }
+    };
+
+    const setVideoOpen = (open: boolean) => {
+      isVideoOpen = open;
+      mini.dataset.videoOpen = String(open);
+      miniVideoToggle?.setAttribute('aria-expanded', String(open));
+      miniVideoToggle?.setAttribute(
+        'aria-label',
+        open ? 'Ocultar vídeo' : 'Mostrar vídeo',
+      );
+      miniVideoToggle?.classList.toggle('text-accent-2', open);
+      miniVideoToggle?.classList.toggle('bg-surface-2', open);
+      miniVideoToggle?.classList.toggle('text-text-muted', !open);
+      if (videoCaption) videoCaption.hidden = !open;
+      if (miniVideoWrap) {
+        if (open) {
+          miniVideoWrap.classList.remove(...VIDEO_WRAP_HIDDEN);
+          miniVideoWrap.classList.add(...VIDEO_WRAP_VISIBLE);
+        } else {
+          miniVideoWrap.classList.remove(...VIDEO_WRAP_VISIBLE);
+          miniVideoWrap.classList.add(...VIDEO_WRAP_HIDDEN);
+        }
+      }
+      setIframeTabIndex(open);
+      syncTooltipVisibility();
+    };
+
+    const setPopoverOpen = (open: boolean) => {
+      isPopoverOpen = open;
+      mini.dataset.popoverOpen = String(open);
+      miniPopoverToggle?.setAttribute('aria-expanded', String(open));
+      miniPopoverToggle?.classList.toggle('text-accent-2', open);
+      miniPopoverToggle?.classList.toggle('bg-surface-2', open);
+      miniPopoverToggle?.classList.toggle('text-text-muted', !open);
+      if (miniPopover) miniPopover.hidden = !open;
+      syncTooltipVisibility();
+    };
+
+    const updateUI = () => {
+      const mutedVisual = isMuted || currentVolume === 0;
+      const volText = mutedVisual ? 'Silenciado' : `${currentVolume} %`;
+      mini.dataset.playing = String(isPlaying);
+      mini.dataset.muted = String(mutedVisual);
+
+      let shortStatus = mutedVisual ? 'Silenciado' : 'En pausa';
+      if (hasError) {
+        shortStatus = 'No disponible aquí';
+      } else if (isPlaying) {
+        shortStatus = mutedVisual ? 'Silenciado' : 'Sonando';
+      } else if (!isReady && initStarted) {
+        shortStatus = 'Cargando…';
+      }
+
+      const combinedStatus = hasError
+        ? shortStatus
+        : `${shortStatus}${mutedVisual ? '' : ` · ${volText}`}`;
+
+      if (popoverStatus) popoverStatus.textContent = shortStatus;
+      if (tooltipStatus) tooltipStatus.textContent = combinedStatus;
+      if (videoCaptionStatus) videoCaptionStatus.textContent = combinedStatus;
+      if (popoverVol) popoverVol.textContent = mutedVisual ? '0 %' : volText;
+
+      miniPlay?.setAttribute('aria-pressed', String(isPlaying));
+      miniPlay?.setAttribute('aria-label', isPlaying ? 'Pausar' : 'Reproducir');
+      miniIconPlay?.classList.toggle('hidden', isPlaying);
+      miniIconPause?.classList.toggle('hidden', !isPlaying);
+
+      miniMute?.setAttribute('aria-pressed', String(mutedVisual));
+      miniMute?.setAttribute(
+        'aria-label',
+        mutedVisual ? 'Activar sonido' : 'Silenciar',
+      );
+      iconVolOn?.classList.toggle('hidden', mutedVisual);
+      iconVolOff?.classList.toggle('hidden', !mutedVisual);
+      iconPillVolOn?.classList.toggle('hidden', mutedVisual);
+      iconPillVolOff?.classList.toggle('hidden', !mutedVisual);
+
+      if (inlineToggle && inlineLabel) {
+        inlineToggle.setAttribute('aria-pressed', String(isPlaying));
+        if (!isOpen) {
+          inlineLabel.textContent = 'Abrir minireproductor';
+        } else {
+          inlineLabel.textContent = isPlaying ? 'Pausar' : 'Reproducir';
+        }
+      }
+      inlineIconPlay?.classList.toggle('hidden', isPlaying);
+      inlineIconPause?.classList.toggle('hidden', !isPlaying);
+    };
+
+    const startFadeIn = (player: YTPlayer) => {
+      if (fadeTimer !== null) {
+        window.clearInterval(fadeTimer);
+        fadeTimer = null;
+      }
+      if (isMuted || currentVolume <= 0) {
+        player.setVolume(currentVolume);
+        return;
+      }
+
+      const target = currentVolume;
+      const steps = 8;
+      let step = 0;
+      player.setVolume(0);
+
+      fadeTimer = window.setInterval(() => {
+        if (currentGen !== sessionGeneration || !activePlayer) {
+          clearTimers();
+          return;
+        }
+        step += 1;
+        const nextVol = Math.round((target * step) / steps);
+        player.setVolume(nextVol);
+        if (step >= steps) {
+          if (fadeTimer !== null) {
+            window.clearInterval(fadeTimer);
+            fadeTimer = null;
+          }
+        }
+      }, 100);
+    };
+
+    const initPlayer = (attemptAutoplay: boolean) => {
+      if (initStarted) return;
+      initStarted = true;
+      needsFadeIn = attemptAutoplay;
+      updateUI();
+
+      loadYouTubeApi()
+        .then((YT) => {
+          if (currentGen !== sessionGeneration) return;
+          if (!playerMount.isConnected) return;
+
+          const mountNode = document.createElement('div');
+          mountNode.className = 'size-full';
+          playerMount.replaceChildren(mountNode);
+
+          activePlayer = new YT.Player(mountNode, {
+            host: 'https://www.youtube-nocookie.com',
+            videoId,
+            width: '100%',
+            height: '100%',
+            playerVars: {
+              autoplay: attemptAutoplay ? 1 : 0,
+              rel: 0,
+              modestbranding: 1,
+              playsinline: 1,
+              enablejsapi: 1,
+              origin: window.location.origin,
+            },
+            events: {
+              onReady: (event) => {
+                if (currentGen !== sessionGeneration) {
+                  event.target.destroy();
+                  return;
+                }
+                isReady = true;
+                setIframeTabIndex(isVideoOpen);
+
+                const shouldStart = attemptAutoplay || pendingPlayOnReady;
+                pendingPlayOnReady = false;
+
+                if (shouldStart) {
+                  event.target.setVolume(needsFadeIn ? 0 : currentVolume);
+                  if (isMuted) {
+                    event.target.mute();
+                  } else {
+                    event.target.unMute();
+                  }
+                  event.target.playVideo();
+
+                  fallbackTimer = window.setTimeout(() => {
+                    fallbackTimer = null;
+                    if (currentGen !== sessionGeneration || !activePlayer) {
+                      return;
+                    }
+                    const state = activePlayer.getPlayerState();
+                    if (state !== YT_PLAYING && state !== YT_BUFFERING) {
+                      needsFadeIn = false;
+                      isPlaying = false;
+                      activePlayer.setVolume(currentVolume);
+                      updateUI();
+                    }
+                  }, 1600);
+                } else {
+                  event.target.setVolume(currentVolume);
+                  updateUI();
+                }
+              },
+              onStateChange: (event) => {
+                if (currentGen !== sessionGeneration) return;
+                if (event.data === YT_PLAYING) {
+                  if (fallbackTimer !== null) {
+                    window.clearTimeout(fallbackTimer);
+                    fallbackTimer = null;
+                  }
+                  isPlaying = true;
+                  if (needsFadeIn) {
+                    needsFadeIn = false;
+                    startFadeIn(event.target);
+                  } else {
+                    event.target.setVolume(currentVolume);
+                  }
+                  updateUI();
+                } else if (
+                  event.data === YT_PAUSED ||
+                  event.data === YT_ENDED
+                ) {
+                  if (fadeTimer !== null) {
+                    window.clearInterval(fadeTimer);
+                    fadeTimer = null;
+                  }
+                  isPlaying = false;
+                  updateUI();
+                }
+              },
+              onError: () => {
+                if (currentGen !== sessionGeneration) return;
+                clearTimers();
+                hasError = true;
+                isPlaying = false;
+                updateUI();
+              },
+            },
+          });
+        })
+        .catch(() => {
+          if (currentGen !== sessionGeneration) return;
+          clearTimers();
+          hasError = true;
+          isPlaying = false;
+          updateUI();
+        });
+    };
+
+    const togglePlayback = () => {
+      if (!isOpen) {
+        isOpen = true;
+        mini.hidden = false;
+        setDismissed(videoId, false);
+        if (!initStarted) {
+          initPlayer(true);
+          return;
+        }
+      }
+
+      if (!isReady || !activePlayer) {
+        pendingPlayOnReady = true;
+        updateUI();
+        return;
+      }
+
+      if (isPlaying) {
+        clearTimers();
+        activePlayer.pauseVideo();
+      } else {
+        needsFadeIn = false;
+        activePlayer.setVolume(currentVolume);
+        if (isMuted) {
+          activePlayer.mute();
+        } else {
+          activePlayer.unMute();
+        }
+        activePlayer.playVideo();
+      }
+    };
+
+    const toggleMute = () => {
+      needsFadeIn = false;
+      clearTimers();
+      isMuted = !isMuted;
+      if (activePlayer && isReady) {
+        if (isMuted) {
+          activePlayer.mute();
+        } else {
+          if (currentVolume === 0) {
+            currentVolume = 18;
+            if (miniVolume) miniVolume.value = String(currentVolume);
+          }
+          activePlayer.setVolume(currentVolume);
+          activePlayer.unMute();
+        }
+      }
+      updateUI();
+    };
+
+    const handleVolumeInput = () => {
+      if (!miniVolume) return;
+      needsFadeIn = false;
+      clearTimers();
+      const next = Number(miniVolume.value);
+      if (!Number.isFinite(next)) return;
+      currentVolume = Math.max(0, Math.min(100, Math.round(next)));
+      isMuted = currentVolume === 0;
+      if (activePlayer && isReady) {
+        activePlayer.setVolume(currentVolume);
+        if (isMuted) {
+          activePlayer.mute();
+        } else {
+          activePlayer.unMute();
+        }
+      }
+      updateUI();
+    };
+
+    const closeMini = () => {
+      clearTimers();
+      isOpen = false;
+      isPlaying = false;
+      pendingPlayOnReady = false;
+      setPopoverOpen(false);
+      setVideoOpen(false);
+      setDismissed(videoId, true);
+      if (activePlayer && isReady) {
+        try {
+          activePlayer.pauseVideo();
+        } catch {
+          // player ya destruido
+        }
+      }
+      mini.hidden = true;
+      updateUI();
+    };
+
+    inlineToggle?.addEventListener('click', togglePlayback, { signal });
+    miniPlay?.addEventListener('click', togglePlayback, { signal });
+    miniPopoverToggle?.addEventListener(
+      'click',
+      () => setPopoverOpen(!isPopoverOpen),
+      { signal },
+    );
+    miniMute?.addEventListener('click', toggleMute, { signal });
+    miniVolume?.addEventListener('input', handleVolumeInput, { signal });
+    miniVideoToggle?.addEventListener(
+      'click',
+      () => setVideoOpen(!isVideoOpen),
+      { signal },
+    );
+    miniClose?.addEventListener('click', closeMini, { signal });
+
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key === 'Escape' && isPopoverOpen) {
+          setPopoverOpen(false);
+          miniPopoverToggle?.focus();
+        }
+      },
+      { signal },
+    );
+
+    document.addEventListener(
+      'click',
+      (event) => {
+        if (!isPopoverOpen) return;
+        const target = event.target as Node | null;
+        if (target && !mini.contains(target)) {
+          setPopoverOpen(false);
+        }
+      },
+      { signal },
+    );
+
+    if (isDismissed(videoId)) {
+      isOpen = false;
+      mini.hidden = true;
+      updateUI();
+    } else {
+      isOpen = true;
+      mini.hidden = false;
+      updateUI();
+      initPlayer(shouldAutoplay);
+    }
+  });
+</script>
+
+<style>
+  .mini-eq-bar {
+    display: block;
+    width: 2.5px;
+    height: 100%;
+    border-radius: 999px;
+    background-color: oklch(var(--theme-text-subtle) / 0.5);
+    transform-origin: bottom;
+    transition:
+      background-color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .mini-eq-bar:nth-child(1) {
+    transform: scaleY(0.3);
+  }
+
+  .mini-eq-bar:nth-child(2) {
+    transform: scaleY(0.5);
+  }
+
+  .mini-eq-bar:nth-child(3) {
+    transform: scaleY(0.35);
+  }
+
+  [data-soundtrack-mini][data-playing='true'][data-muted='false'] .mini-eq-bar {
+    background-color: oklch(var(--theme-accent-2));
+    animation: mini-eq-pulse 0.9s ease-in-out infinite alternate;
+  }
+
+  [data-soundtrack-mini][data-playing='true'][data-muted='false']
+    .mini-eq-bar:nth-child(2) {
+    animation-delay: 0.22s;
+    animation-duration: 0.72s;
+  }
+
+  [data-soundtrack-mini][data-playing='true'][data-muted='false']
+    .mini-eq-bar:nth-child(3) {
+    animation-delay: 0.4s;
+    animation-duration: 1.05s;
+  }
+
+  @keyframes mini-eq-pulse {
+    0% {
+      transform: scaleY(0.28);
+    }
+    50% {
+      transform: scaleY(0.95);
+    }
+    100% {
+      transform: scaleY(0.45);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-soundtrack-mini][data-playing='true'][data-muted='false']
+      .mini-eq-bar {
+      animation: none;
+    }
+
+    [data-soundtrack-mini][data-playing='true'][data-muted='false']
+      .mini-eq-bar:nth-child(1) {
+      transform: scaleY(0.55);
+    }
+
+    [data-soundtrack-mini][data-playing='true'][data-muted='false']
+      .mini-eq-bar:nth-child(2) {
+      transform: scaleY(0.9);
+    }
+
+    [data-soundtrack-mini][data-playing='true'][data-muted='false']
+      .mini-eq-bar:nth-child(3) {
+      transform: scaleY(0.65);
+    }
+  }
+</style>
