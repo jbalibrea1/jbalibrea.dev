@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 300" width="920" height="300" role="img" aria-labelledby="recorrido-title-dark recorrido-desc-dark">
+  <title id="recorrido-title-dark">Recorrido de sistemas operativos desde Windows hasta Omarchy</title>
+  <desc id="recorrido-desc-dark">Línea de evolución en cinco etapas: Windows (bloat y telemetría, mantenido hoy en dual boot puntual y usado con WSL en el trabajo), Ubuntu y más adelante Ubuntu con i3 (primero Ubuntu solo y después el flechazo con el tiling, más un breve paso por Pop!_OS y Kali), Arch Linux (control total, demasiado tiempo manteniendo dotfiles), EndeavourOS (larga etapa funcionando genial, donde un pequeño fallo sirvió de excusa para probar Hyprland) y Omarchy (destino definitivo con Arch, Hyprland omakase, estética cuidada e IA integrada).</desc>
+
+  <defs>
+    <marker id="arrow-muted-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrow-teal-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2dd4bf"/>
+    </marker>
+    <pattern id="grid-d" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1e2430" stroke-width="0.7" opacity="0.8"/>
+    </pattern>
+  </defs>
+
+  <style>
+    text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  </style>
+
+  <!-- Fondo -->
+  <rect x="0" y="0" width="920" height="300" rx="16" fill="#0d0f14"/>
+  <rect x="0" y="0" width="920" height="300" rx="16" fill="url(#grid-d)"/>
+  <rect x="1" y="1" width="918" height="298" rx="15" fill="none" stroke="#262c38" stroke-width="1.5"/>
+
+  <!-- Encabezado -->
+  <text x="460" y="34" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="1.2" fill="#94a3b8">EVOLUCIÓN DE MI ESCRITORIO · DE WINDOWS A OMARCHY</text>
+
+  <!-- Paso 1: Windows -->
+  <rect x="24" y="64" width="154" height="176" rx="12" fill="#151922" stroke="#2e3545" stroke-width="1.5"/>
+  <rect x="38" y="78" width="28" height="20" rx="6" fill="#1e2432" stroke="#364155" stroke-width="1"/>
+  <text x="52" y="92" text-anchor="middle" font-size="10.5" font-weight="700" class="mono" fill="#cbd5e1">01</text>
+  <text x="38" y="122" font-size="14" font-weight="700" fill="#f1f5f9">Windows</text>
+  <text x="38" y="140" font-size="10.5" font-weight="600" fill="#94a3b8">Punto de partida</text>
+  <line x1="38" y1="152" x2="164" y2="152" stroke="#262c38" stroke-width="1"/>
+  <text x="38" y="170" font-size="10.5" fill="#cbd5e1">Bloat y telemetría,</text>
+  <text x="38" y="185" font-size="10.5" fill="#cbd5e1">fricción al desarrollar.</text>
+  <rect x="38" y="202" width="126" height="24" rx="6" fill="#2a151b" stroke="#9f1239" stroke-width="1"/>
+  <text x="101" y="218" text-anchor="middle" font-size="9.5" font-weight="600" fill="#fb7185">Dual boot y WSL</text>
+
+  <!-- Flecha 1 -> 2 -->
+  <line x1="178" y1="152" x2="201" y2="152" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow-muted-d)"/>
+
+  <!-- Paso 2: Ubuntu + i3 -->
+  <rect x="204" y="64" width="154" height="176" rx="12" fill="#151922" stroke="#2e3545" stroke-width="1.5"/>
+  <rect x="218" y="78" width="28" height="20" rx="6" fill="#1e2432" stroke="#364155" stroke-width="1"/>
+  <text x="232" y="92" text-anchor="middle" font-size="10.5" font-weight="700" class="mono" fill="#cbd5e1">02</text>
+  <text x="218" y="122" font-size="14" font-weight="700" fill="#f1f5f9">Ubuntu → i3</text>
+  <text x="218" y="140" font-size="10.5" font-weight="600" fill="#94a3b8">Primer salto a Linux</text>
+  <line x1="218" y1="152" x2="344" y2="152" stroke="#262c38" stroke-width="1"/>
+  <text x="218" y="170" font-size="10.5" fill="#cbd5e1">Primero Ubuntu solo;</text>
+  <text x="218" y="185" font-size="10.5" fill="#cbd5e1">luego descubrí i3 y me</text>
+  <text x="218" y="200" font-size="10.5" fill="#cbd5e1">enganchó el tiling.</text>
+  <text x="218" y="223" font-size="9.5" font-weight="600" fill="#94a3b8">+ breve Pop!_OS / Kali</text>
+
+  <!-- Flecha 2 -> 3 -->
+  <line x1="358" y1="152" x2="381" y2="152" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow-muted-d)"/>
+
+  <!-- Paso 3: Arch Linux -->
+  <rect x="384" y="64" width="154" height="176" rx="12" fill="#151922" stroke="#2e3545" stroke-width="1.5"/>
+  <rect x="398" y="78" width="28" height="20" rx="6" fill="#1e2432" stroke="#364155" stroke-width="1"/>
+  <text x="412" y="92" text-anchor="middle" font-size="10.5" font-weight="700" class="mono" fill="#cbd5e1">03</text>
+  <text x="398" y="122" font-size="14" font-weight="700" fill="#f1f5f9">Arch Linux</text>
+  <text x="398" y="140" font-size="10.5" font-weight="600" fill="#94a3b8">Control total y AUR</text>
+  <line x1="398" y1="152" x2="524" y2="152" stroke="#262c38" stroke-width="1"/>
+  <text x="398" y="170" font-size="10.5" fill="#cbd5e1">Gran aprendizaje,</text>
+  <text x="398" y="185" font-size="10.5" fill="#cbd5e1">pero mil horas en</text>
+  <text x="398" y="200" font-size="10.5" fill="#cbd5e1">dotfiles y barras.</text>
+  <text x="398" y="223" font-size="9.5" font-weight="600" fill="#94a3b8">Mantenimiento constante</text>
+
+  <!-- Flecha 3 -> 4 -->
+  <line x1="538" y1="152" x2="561" y2="152" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arrow-muted-d)"/>
+
+  <!-- Paso 4: EndeavourOS -->
+  <rect x="564" y="64" width="154" height="176" rx="12" fill="#151922" stroke="#2e3545" stroke-width="1.5"/>
+  <rect x="578" y="78" width="28" height="20" rx="6" fill="#1e2432" stroke="#364155" stroke-width="1"/>
+  <text x="592" y="92" text-anchor="middle" font-size="10.5" font-weight="700" class="mono" fill="#cbd5e1">04</text>
+  <text x="578" y="122" font-size="14" font-weight="700" fill="#f1f5f9">EndeavourOS</text>
+  <text x="578" y="140" font-size="10.5" font-weight="600" fill="#94a3b8">Arch más accesible</text>
+  <line x1="578" y1="152" x2="704" y2="152" stroke="#262c38" stroke-width="1"/>
+  <text x="578" y="170" font-size="10.5" fill="#cbd5e1">Larga etapa genial;</text>
+  <text x="578" y="185" font-size="10.5" fill="#cbd5e1">un pequeño fallo fue la</text>
+  <text x="578" y="200" font-size="10.5" fill="#cbd5e1">excusa para Hyprland.</text>
+  <text x="578" y="223" font-size="9.5" font-weight="600" fill="#94a3b8">Muy estable en el día a día</text>
+
+  <!-- Flecha 4 -> 5 -->
+  <line x1="718" y1="152" x2="741" y2="152" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrow-teal-d)"/>
+
+  <!-- Paso 5: Omarchy (destacado) -->
+  <rect x="744" y="56" width="154" height="192" rx="12" fill="#102226" stroke="#2dd4bf" stroke-width="2"/>
+  <rect x="758" y="72" width="28" height="20" rx="6" fill="#134e4a" stroke="#2dd4bf" stroke-width="1"/>
+  <text x="772" y="86" text-anchor="middle" font-size="10.5" font-weight="700" class="mono" fill="#99f6e4">05</text>
+  <rect x="794" y="72" width="90" height="20" rx="10" fill="#e11d48"/>
+  <text x="839" y="85" text-anchor="middle" font-size="9" font-weight="700" letter-spacing="0.4" fill="#ffffff">DEFINITIVA</text>
+  <text x="758" y="120" font-size="15.5" font-weight="800" fill="#f8fafc">Omarchy</text>
+  <text x="758" y="138" font-size="10.5" font-weight="600" fill="#5eead4">Arch + Hyprland</text>
+  <line x1="758" y1="150" x2="884" y2="150" stroke="#1f4e52" stroke-width="1.2"/>
+  <text x="758" y="168" font-size="10.5" fill="#ccfbf1">Enfoque omakase,</text>
+  <text x="758" y="183" font-size="10.5" fill="#ccfbf1">bonito desde el día 1,</text>
+  <text x="758" y="198" font-size="10.5" fill="#ccfbf1">atajos tipo i3 e IA</text>
+  <text x="758" y="213" font-size="10.5" fill="#ccfbf1">integrada de serie.</text>
+  <text x="758" y="234" font-size="9.5" font-weight="700" class="mono" fill="#5eead4">Snapper + Limine</text>
+
+  <!-- Pie / nota -->
+  <text x="460" y="276" text-anchor="middle" font-size="10.5" fill="#94a3b8">Objetivo final: disfrutar del flujo keyboard-first y la estética de un tiling WM sin vivir peleándose con configuraciones.</text>
+</svg>
