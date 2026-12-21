@@ -93,6 +93,6 @@ pnpm dev                                                          # sitio en :43
 
 - **Ramas**: el trabajo diario va en `develop`; `main` es producción. Los cambios entran mediante pull requests.
 - **CI** (`ci.yml`, en cada PR): lint, `format:check`, `astro check` + build y comprobación de tipos del Worker.
-- **Deploy** (`deploy.yml`, en cada push): construye la imagen Docker con buildx, la sube a GHCR (`latest` para `main`, `pre` para el resto, más el SHA del commit) y redespliega en el VPS por SSH. `main` va a producción y todo lo demás a pre. Añade `[skip ci]` al mensaje del commit para saltarlo.
+- **Deploy** (`deploy.yml`, en push a `main` y `develop`): construye la imagen Docker con buildx, la sube a GHCR (`latest` para `main`, `pre` para `develop`, más el SHA del commit) y redespliega en el VPS por SSH. `main` va a producción y `develop` a pre. Añade `[skip ci]` al mensaje del commit para saltarlo.
 - **Worker** (`deploy-worker.yml`): se despliega en Cloudflare solo desde `main`, o a mano.
 - **Ejecución**: nginx sirve `dist/` en el puerto 4321 (configuración dentro del `Dockerfile`, con cabeceras de seguridad y política de caché) tras Traefik.
