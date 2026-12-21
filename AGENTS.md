@@ -76,7 +76,7 @@ Run `pnpm lint`, `pnpm format:check` and `pnpm build` after every coding task (p
 
 - **Branches**: day-to-day work happens on `develop`; `main` is production (changes enter via PR).
 - **PR CI** (`.github/workflows/ci.yml`): runs `pnpm lint`, `pnpm format:check`, `pnpm build` (with placeholder `PUBLIC_*` env vars) and `pnpm --dir worker/contact typecheck`.
-- **Site deploy** (`.github/workflows/deploy.yml`): builds and pushes the Docker image to GHCR (`latest` on `main`, `pre` otherwise, plus commit SHA) and redeploys on the VPS via SSH on pushes to `main`, `develop`, `feat/*`, `chore/*`, `refactor/*`. Include `[skip ci]` in the commit message to skip.
+- **Site deploy** (`.github/workflows/deploy.yml`): builds and pushes the Docker image to GHCR (`latest` on `main`, `pre` on `develop`, plus commit SHA) and redeploys on the VPS via SSH on pushes to `main` and `develop`. Include `[skip ci]` in the commit message to skip.
 - **Worker deploy** (`.github/workflows/deploy-worker.yml`): deploys `worker/contact/` to Cloudflare on pushes to `main` touching `worker/contact/**` (or manual `workflow_dispatch`).
 
 ## Critical Rules
