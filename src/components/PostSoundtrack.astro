@@ -13,7 +13,7 @@ const {
   title,
   artist,
   label = 'Banda sonora del post',
-  defaultVolume = 18,
+  defaultVolume = 5,
   autoplay = true,
 } = Astro.props;
 
@@ -517,7 +517,7 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
 
     const videoId = card.dataset.videoId;
     const videoTitle = card.dataset.videoTitle ?? 'Banda sonora';
-    const rawVolume = Number(card.dataset.defaultVolume ?? '18');
+    const rawVolume = Number(card.dataset.defaultVolume ?? '5');
     const shouldAutoplay = card.dataset.autoplay !== 'false';
     if (!videoId) return;
 
@@ -598,7 +598,7 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
 
     let currentVolume = Number.isFinite(rawVolume)
       ? Math.max(0, Math.min(100, Math.round(rawVolume)))
-      : 18;
+      : 5;
     let isMuted = false;
     let isPlaying = false;
     let isReady = false;
@@ -727,7 +727,7 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
       }
 
       const target = currentVolume;
-      const steps = 8;
+      const steps = Math.max(1, Math.min(8, target));
       let step = 0;
       player.setVolume(0);
 
@@ -902,7 +902,7 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
           activePlayer.mute();
         } else {
           if (currentVolume === 0) {
-            currentVolume = 18;
+            currentVolume = 5;
             if (miniVolume) miniVolume.value = String(currentVolume);
           }
           activePlayer.setVolume(currentVolume);
