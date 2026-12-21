@@ -1,43 +1,118 @@
 ---
 import type { PageProps as Props } from '@/interfaces/PageProps';
-import { cn } from '@utils/cn';
-import LinkButton from './LinkButton.astro';
+import Icon from './Icon.astro';
 
 const { page }: Props = Astro.props;
-const baseSvgClass =
-  'inline-block h-6 w-6 fill-current group-hover:fill-accent-2 hover:fill-accent-2';
+
+const basePath = page.url.current.replace(/\/\d+\/?$/, '');
+const getPageHref = (n: number) => `${basePath}/${n}`;
+
+type PageToken = number | 'ellipsis';
+
+function buildPageTokens(current: number, last: number): PageToken[] {
+  if (last <= 7) {
+    return Array.from({ length: last }, (_, i) => i + 1);
+  }
+
+  const tokens: PageToken[] = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(last - 1, current + 1);
+
+  if (start > 2) tokens.push('ellipsis');
+  for (let i = start; i <= end; i++) {
+    tokens.push(i);
+  }
+  if (end < last - 1) tokens.push('ellipsis');
+  tokens.push(last);
+
+  return tokens;
+}
+
+const pageTokens = buildPageTokens(page.currentPage, page.lastPage);
 ---
 
 {page.lastPage > 1 && (
-  <nav class="mb-8 mt-auto flex justify-center" aria-label="Pagination">
-    <LinkButton
-      disabled={!page.url.prev}
-      href={page.url.prev as string}
-      className={cn('mr-4 select-none', !page.url.prev && 'disabled')}
-      ariaLabel="Anterior"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        class={cn(baseSvgClass, !page.url.prev && 'group-hover:!fill-accent')}
+  <nav
+    aria-label="Paginación"
+    class="mt-10 flex items-center justify-between gap-3 border-t border-border-color/70 pt-8"
+  >
+    {page.url.prev ? (
+      <a
+        href={page.url.prev}
+        rel="prev"
+        class="group inline-flex items-center gap-2 rounded-xl border border-border-color bg-surface px-4 py-2.5 text-sm font-medium text-text-color transition-all hover:border-accent/40 hover:text-accent"
       >
-        <path d="M12.707 17.293 8.414 13H18v-2H8.414l4.293-4.293-1.414-1.414L4.586 12l6.707 6.707z" />
-      </svg>
-      Anterior
-    </LinkButton>
-    {page.currentPage} / {page.lastPage}
-    <LinkButton
-      disabled={!page.url.next}
-      href={page.url.next as string}
-      className={cn('mx-4 select-none', !page.url.next && 'disabled')}
-      ariaLabel="Siguiente"
-    >
-      Siguiente
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        class={cn(baseSvgClass, !page.url.next && 'group-hover:!fill-accent')}
+        <Icon
+          name="chevron-left"
+          class="size-4 text-text-subtle transition-transform group-hover:-translate-x-0.5 group-hover:text-accent"
+        />
+        <span>Anterior</span>
+      </a>
+    ) : (
+      <span
+        aria-disabled="true"
+        class="inline-flex cursor-not-allowed select-none items-center gap-2 rounded-xl border border-border-color/60 bg-surface/40 px-4 py-2.5 text-sm font-medium text-text-subtle opacity-50"
       >
-        <path d="m11.293 17.293 1.414 1.414L19.414 12l-6.707-6.707-1.414 1.414L15.586 11H6v2h9.586z" />
-      </svg>
-    </LinkButton>
+        <Icon name="chevron-left" class="size-4" />
+        <span>Anterior</span>
+      </span>
+    )}
+
+    <div class="hidden items-center gap-1.5 sm:flex">
+      {pageTokens.map((token) =>
+        token === 'ellipsis' ? (
+          <span
+            aria-hidden="true"
+            class="px-1 font-mono text-sm text-text-subtle"
+          >
+            …
+          </span>
+        ) : token === page.currentPage ? (
+          <span
+            aria-current="page"
+            class="inline-flex size-9 items-center justify-center rounded-xl bg-accent-bg font-mono text-sm font-semibold text-white shadow-sm"
+          >
+            {token}
+          </span>
+        ) : (
+          <a
+            href={getPageHref(token)}
+            aria-label={`Ir a la página ${token}`}
+            class="inline-flex size-9 items-center justify-center rounded-xl border border-border-color bg-surface font-mono text-sm text-text-muted transition-colors hover:border-accent/40 hover:text-accent"
+          >
+            {token}
+          </a>
+        ),
+      )}
+    </div>
+
+    <span
+      class="rounded-xl border border-border-color/80 bg-surface/60 px-3 py-1.5 font-mono text-xs tabular-nums text-text-muted sm:hidden"
+      aria-live="polite"
+    >
+      {page.currentPage} / {page.lastPage}
+    </span>
+
+    {page.url.next ? (
+      <a
+        href={page.url.next}
+        rel="next"
+        class="group inline-flex items-center gap-2 rounded-xl border border-border-color bg-surface px-4 py-2.5 text-sm font-medium text-text-color transition-all hover:border-accent/40 hover:text-accent"
+      >
+        <span>Siguiente</span>
+        <Icon
+          name="chevron-right"
+          class="size-4 text-text-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+        />
+      </a>
+    ) : (
+      <span
+        aria-disabled="true"
+        class="inline-flex cursor-not-allowed select-none items-center gap-2 rounded-xl border border-border-color/60 bg-surface/40 px-4 py-2.5 text-sm font-medium text-text-subtle opacity-50"
+      >
+        <span>Siguiente</span>
+        <Icon name="chevron-right" class="size-4" />
+      </span>
+    )}
   </nav>
 )}
