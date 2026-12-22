@@ -29,6 +29,7 @@ FROM nginx:alpine AS runner
 # `add_header` de un location anula los del nivel superior, por eso las cabeceras
 # de seguridad van en un snippet que se incluye en cada location.
 COPY <<'SECHEADERS' /etc/nginx/snippets/security-headers.conf
+add_header Strict-Transport-Security "max-age=31536000" always;
 add_header X-Content-Type-Options "nosniff" always;
 add_header X-Frame-Options "SAMEORIGIN" always;
 add_header Referrer-Policy "strict-origin-when-cross-origin" always;

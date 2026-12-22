@@ -1,7 +1,7 @@
 ---
-import type { TimelineItem } from '@/interfaces/Timeline';
+import type { EducationItem, TimelineItem } from '@/interfaces/Timeline';
+import Icon from '@components/Icon.astro';
 import { cn } from '@utils/cn';
-import ButtonWithArrow from './ButtonWithArrow.astro';
 
 const experienceData: TimelineItem[] = [
   {
@@ -9,7 +9,7 @@ const experienceData: TimelineItem[] = [
     period: 'Marzo 2025 - Presente',
     title: 'SDET — NTT Data / La Caixa',
     description:
-      'Desarrollo y evolución de frameworks de automatización de pruebas con Java, cubriendo automatización web con Selenium y validación de APIs REST. Integración y mantenimiento de pipelines CI/CD en Jenkins y entornos Docker, además de la generación de reportes personalizados y trazabilidad de ejecuciones.',
+      'Desarrollo y mantenimiento de frameworks de automatización de pruebas en Java que integran otros equipos para ejecutar sus pruebas con Selenium y validar APIs REST, con reporte de resultados (OK/KO) a plataforma. Mantenimiento de pipelines en Jenkins y preparación de imágenes Docker con JDK, adaptadas a las pipelines donde se ejecutan.',
     technologies: [
       'Java',
       'Selenium',
@@ -30,80 +30,42 @@ const experienceData: TimelineItem[] = [
   },
 ];
 
-const educationData: TimelineItem[] = [
+const educationData: EducationItem[] = [
   {
     id: 'dam',
     period: 'Sept 2024 - Marzo 2025',
     title:
       'Técnico Superior en Desarrollo de Aplicaciones Multiplataforma (DAM)',
-    description:
-      'Formación profesional superior enfocada en el desarrollo de aplicaciones móviles y de escritorio, acceso a datos, programación de servicios y procesos, y desarrollo de interfaces.',
-    technologies: ['Java', 'Android', 'SQL', 'REST API', 'Multihilo'],
   },
   {
     id: 'daw',
     period: 'Sept 2022 - Marzo 2024',
     title: 'Técnico Superior en Desarrollo de Aplicaciones Web (DAW)',
     achievement: 'Matrícula de Honor',
-    description:
-      'Formación profesional superior en desarrollo web full-stack: diseño de interfaces, programación en entorno cliente y servidor, bases de datos relacionales y despliegue de aplicaciones web.',
-    technologies: [
-      'React',
-      'JavaScript',
-      'SQL',
-      'Laravel',
-      'PHP',
-      'Angular',
-      'Java',
-      'Linux',
-    ],
   },
   {
     id: 'cs50',
     period: 'Noviembre 2023',
     title: 'CS50 Introduction to Computer Science — Harvard',
-    description:
-      'Fundamentos de ciencias de la computación, algoritmos y estructuras de datos con C, Python, SQL y JavaScript.',
-    technologies: ['C', 'Python', 'JavaScript', 'Flask', 'SQL'],
-    hasButton: true,
-    buttonText: 'Ver certificado',
-    buttonHref:
+    certificateHref:
       'https://cs50.harvard.edu/certificates/3d787326-fdb2-42c6-acaa-ba67a0bb4e3a',
   },
   {
     id: 'fullstack-open',
     period: 'Septiembre 2022',
     title: 'Full Stack Open — University of Helsinki',
-    description:
-      'Especialización práctica en desarrollo full-stack moderno con React, Node.js, GraphQL, TypeScript y Docker.',
-    technologies: [
-      'React',
-      'Node.js',
-      'Express',
-      'MongoDB',
-      'GraphQL',
-      'TypeScript',
-      'Docker',
-    ],
-    hasButton: true,
-    buttonText: 'Ver certificado',
-    buttonHref:
+    certificateHref:
       'https://studies.cs.helsinki.fi/stats/api/certificate/fullstackopen/en/da07f9fc0b1776ed6ca619e7b88b60a0',
   },
-  {
-    id: 'beginning',
-    period: 'Tiempo atrás…',
-    title: 'El comienzo del viaje',
-    description:
-      'Mi relación con la tecnología empezó mucho antes de escribir mi primera línea de código. Pasé incontables horas montando y desmontando PCs, ajustando configuraciones y rompiendo cosas solo para aprender a arreglarlas, además de años jugando y compitiendo en Counter-Strike. Todo ese tiempo frente a la pantalla despertó un gusanillo que me llevó al CP en Confección y Publicación de Páginas Web, a mis primeras pruebas con WordPress y, finalmente, a dar el salto a HTML, CSS y JavaScript.',
-    technologies: ['HTML', 'CSS', 'JavaScript', 'WordPress'],
-  },
 ];
+
+const beginning =
+  'Mi relación con la tecnología empezó mucho antes de escribir mi primera línea de código. Pasé incontables horas montando y desmontando PCs, ajustando configuraciones y rompiendo cosas solo para aprender a arreglarlas, además de años jugando y compitiendo en Counter-Strike. Todo ese tiempo frente a la pantalla despertó un gusanillo que me llevó al CP en Confección y Publicación de Páginas Web, a mis primeras pruebas con WordPress y, finalmente, a dar el salto a HTML, CSS y JavaScript.';
 ---
 
 <section id="trayectoria" class="reveal scroll-mt-24 space-y-12">
   <div class="space-y-1.5">
-    <p class="eyebrow">03 // Trayectoria</p>
+    <p class="eyebrow">02 // Trayectoria</p>
     <h2 class="font-title text-3xl font-bold tracking-tight text-text-color sm:text-4xl">
       Experiencia y formación
     </h2>
@@ -166,56 +128,49 @@ const educationData: TimelineItem[] = [
     <h3 class="mb-6 font-mono text-xs uppercase tracking-[0.14em] text-text-subtle">
       Formación y certificaciones
     </h3>
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-      {educationData.map((item, index) => (
-        <article
-          class={cn(
-            'flex flex-col justify-between rounded-2xl border border-border-color bg-surface/60 p-5 sm:p-6',
-            index === educationData.length - 1 &&
-              educationData.length % 2 === 1 &&
-              'md:col-span-2',
-          )}
-        >
-          <div>
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <time class="font-mono text-xs tabular-nums text-text-subtle">
-                {item.period}
-              </time>
-              {item.achievement && (
-                <span class="inline-flex items-center rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-accent">
-                  {item.achievement}
-                </span>
-              )}
-            </div>
-            <h4 class="mt-2.5 font-title text-base font-bold leading-snug tracking-tight text-text-color sm:text-lg">
+    <ul class="divide-y divide-border-color/60 rounded-2xl border border-border-color bg-surface/60">
+      {educationData.map((item) => (
+        <li class="flex flex-col gap-1.5 px-5 py-4 md:flex-row md:items-baseline md:gap-6">
+          <p class="shrink-0 font-mono text-xs tabular-nums text-text-subtle md:w-44">
+            {item.period}
+          </p>
+          <div class="flex flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+            <h4 class="text-sm font-semibold leading-snug text-text-color sm:text-[15px]">
               {item.title}
             </h4>
-            <p class="mt-2 text-sm leading-relaxed text-text-muted">
-              {item.description}
-            </p>
-          </div>
-          <div class="mt-4 space-y-4">
-            {item.technologies && (
-              <div class="flex flex-wrap gap-1.5">
-                {item.technologies.map((tech) => (
-                  <span class="rounded-full border border-border-color/70 bg-surface-2 px-2 py-0.5 font-mono text-[11px] text-text-muted">
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            )}
-            {item.hasButton && item.buttonText && item.buttonHref && (
-              <div>
-                <ButtonWithArrow
-                  href={item.buttonHref}
-                  text={item.buttonText}
-                  target="_blank"
-                />
-              </div>
+            {item.achievement && (
+              <span class="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-accent">
+                {item.achievement}
+              </span>
             )}
           </div>
-        </article>
+          {item.certificateHref && (
+            <a
+              href={item.certificateHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-accent underline-offset-4 hover:underline"
+              aria-label={`Ver certificado de ${item.title}`}
+            >
+              <span>Ver certificado</span>
+              <Icon name="arrow-up-right" class="size-3.5" />
+            </a>
+          )}
+        </li>
       ))}
-    </div>
+    </ul>
   </div>
+
+  <details class="group border-t border-border-color/70 pt-6">
+    <summary class="flex cursor-pointer list-none items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-text-subtle transition-colors hover:text-text-color">
+      <Icon
+        name="chevron-right"
+        class="size-3.5 transition-transform group-open:rotate-90"
+      />
+      <span>El comienzo del viaje</span>
+    </summary>
+    <p class="mt-3 max-w-prose text-sm leading-relaxed text-text-muted sm:text-[15px]">
+      {beginning}
+    </p>
+  </details>
 </section>

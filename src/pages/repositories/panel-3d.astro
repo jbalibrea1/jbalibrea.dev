@@ -1,0 +1,161 @@
+---
+import productionDark from '@/assets/panel3d/preview-production-dark.png';
+import productionLight from '@/assets/panel3d/preview-production-light.png';
+import quoteDark from '@/assets/panel3d/preview-quote-dark.png';
+import quoteLight from '@/assets/panel3d/preview-quote-light.png';
+import showcaseDark from '@/assets/panel3d/preview-showcase-dark.png';
+import showcaseLight from '@/assets/panel3d/preview-showcase-light.png';
+import Icon from '@components/Icon.astro';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { Image } from 'astro:assets';
+
+const captures = {
+  production: {
+    dark: productionDark,
+    light: productionLight,
+    alt: 'Cola de producción de pedidos en Panel 3D',
+  },
+  quote: {
+    dark: quoteDark,
+    light: quoteLight,
+    alt: 'Presupuesto público que ve el cliente en Panel 3D',
+  },
+  showcase: {
+    dark: showcaseDark,
+    light: showcaseLight,
+    alt: 'Catálogo público de piezas en Panel 3D',
+  },
+};
+
+const sections = [
+  {
+    title: 'El problema',
+    paragraphs: [
+      'Panel 3D empezó con una necesidad concreta: alguien que vende piezas impresas en 3D quería llevar el control de sus ventas.',
+      'A partir de ahí fue creciendo: calcular presupuestos, saber cuánto cuesta cada pieza y ver cuánto queda pendiente de imprimir.',
+    ],
+  },
+  {
+    title: 'Qué hace',
+    paragraphs: [
+      'Calcula el coste real de fabricar una pieza: material, amortización de la máquina, electricidad, tasa de fallos, mano de obra y extras. Está pensado para presupuestar desde el móvil.',
+      'El presupuesto se comparte como enlace o PDF y el cliente puede aceptarlo sin registrarse. Después pasa a la cola de producción, que se sigue unidad a unidad, y al terminar descuenta el filamento del inventario.',
+    ],
+    capture: captures.quote,
+  },
+  {
+    title: 'Decisiones',
+    items: [
+      'Un presupuesto guardado congela materiales, tarifas y líneas. Cambiar mañana el precio del filamento no altera lo que ya se envió.',
+      'El servidor y el cliente usan la misma fórmula de costes, así que el precio que se ve al editar es el que se guarda.',
+      'La vista del cliente nunca expone costes, gramos, horas de impresión, márgenes ni notas privadas.',
+      'No hay registro público: cada taller se da de alta por invitación y sus datos están aislados de los demás.',
+    ],
+    capture: captures.production,
+  },
+  {
+    title: 'Cómo está probado',
+    paragraphs: [
+      'Tests unitarios con Vitest, que se ejecutan en CI, y pruebas de extremo a extremo con Playwright sobre los flujos principales: presupuestos, presupuesto público, producción, pagos y catálogo.',
+    ],
+  },
+  {
+    title: 'Catálogo',
+    paragraphs: ['Cada taller puede publicar un catálogo con sus piezas.'],
+    capture: captures.showcase,
+  },
+];
+
+const stack = [
+  'React',
+  'TypeScript',
+  'TanStack',
+  'Elysia',
+  'Bun',
+  'PostgreSQL',
+  'Drizzle',
+  'PWA',
+];
+---
+
+<BaseLayout
+  title="Panel 3D: el caso"
+  description="Qué problema resuelve Panel 3D, una PWA para talleres de impresión 3D, qué decisiones hay detrás y en qué estado está."
+>
+  <main id="main-content" transition:name="pages" class="pb-16">
+    <header class="mb-10 space-y-4 border-b border-border-color/70 pb-8">
+      <a
+        href="/repositories"
+        class="inline-flex items-center gap-1.5 font-mono text-xs text-text-muted transition-colors hover:text-accent"
+      >
+        <Icon name="chevron-left" class="size-3.5" />
+        <span>Todos los proyectos</span>
+      </a>
+      <div class="space-y-1.5">
+        <p class="eyebrow">SaaS / PWA</p>
+        <h1 class="title">
+          Panel <span class="title-bold">3D</span>
+        </h1>
+        <p class="max-w-xl text-sm text-text-muted sm:text-base">
+          Presupuestos, inventario y producción para talleres de impresión 3D.
+        </p>
+      </div>
+      <ul class="flex flex-wrap gap-1.5" aria-label="Tecnologías">
+        {stack.map((tech) => (
+          <li class="rounded-full border border-border-color/70 bg-surface-2 px-2.5 py-0.5 font-mono text-[11px] text-text-muted">
+            {tech}
+          </li>
+        ))}
+      </ul>
+      <a
+        href="https://3d.jbalibrea.dev"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 rounded-xl bg-accent-bg px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+      >
+        <span>Abrir aplicación</span>
+        <Icon name="arrow-up-right" class="size-4" />
+      </a>
+    </header>
+
+    <div class="space-y-12">
+      {sections.map((section) => (
+        <section class="space-y-4">
+          <h2 class="font-title text-2xl font-bold tracking-tight text-text-color">
+            {section.title}
+          </h2>
+          {section.paragraphs?.map((text) => (
+            <p class="max-w-prose text-base leading-relaxed text-text-muted">
+              {text}
+            </p>
+          ))}
+          {section.items && (
+            <ul class="max-w-prose list-disc space-y-2 ps-5 text-base leading-relaxed text-text-muted">
+              {section.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          )}
+          {section.capture && (
+            <figure class="overflow-hidden rounded-xl border border-border-color bg-surface">
+              <Image
+                src={section.capture.dark}
+                alt={section.capture.alt}
+                width={1200}
+                loading="lazy"
+                class="hidden w-full dark:block"
+              />
+              <Image
+                src={section.capture.light}
+                alt={section.capture.alt}
+                width={1200}
+                loading="lazy"
+                class="block w-full dark:hidden"
+              />
+            </figure>
+          )}
+        </section>
+      ))}
+    </div>
+  </main>
+</BaseLayout>

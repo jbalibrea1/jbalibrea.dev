@@ -22,7 +22,7 @@ const stack = [
   {
     name: 'PostgreSQL 17 + Drizzle',
     detail:
-      'Arquitectura multi-tenant con snapshots inmutables, catálogo público y tests con Vitest y Playwright.',
+      'Arquitectura multi-tenant con snapshots inmutables, catálogo público. Tests unitarios en CI y E2E con Playwright.',
   },
 ];
 
@@ -39,7 +39,7 @@ const views = [
   {
     id: 'quote',
     label: 'Presupuesto',
-    url: '/q/p-2026-001',
+    url: '/q/p-2026-017',
     dark: quoteDark,
     light: quoteLight,
     altDark: 'Panel 3D — Presupuesto público para clientes en modo oscuro',
@@ -96,6 +96,13 @@ const views = [
         >
           <span>Abrir aplicación</span>
           <Icon name="arrow-up-right" class="size-4" />
+        </a>
+        <a
+          href="/repositories/panel-3d"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-border-color bg-surface px-4 py-2 text-sm font-medium text-text-color transition hover:border-accent/40 hover:bg-surface-2"
+        >
+          <span>Leer el caso</span>
+          <Icon name="arrow-right" class="size-4" />
         </a>
       </div>
     </div>

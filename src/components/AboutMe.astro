@@ -28,27 +28,41 @@ import Icon from './Icon.astro';
           Jorge Balibrea
         </h1>
         <p class="max-w-2xl text-lg font-medium leading-snug text-text-muted sm:text-xl">
-          Desarrollador <span class="text-text-color">Full Stack</span> &amp;{' '}
-          <span class="text-text-color">SDET</span> — construyo aplicaciones web
-          modernas con TypeScript y sistemas de automatización.
+          Desarrollador <span class="text-text-color">Full Stack</span> —
+          construyo aplicaciones web modernas con TypeScript y sistemas de
+          automatización.
         </p>
       </div>
 
-      <p class="max-w-xl text-base leading-relaxed text-text-muted">
-        Trabajo principalmente con <span class="text-text-color">React</span>,{' '}
-        <span class="text-text-color">Node.js</span>,{' '}
-        <span class="text-text-color">PostgreSQL</span>,{' '}
-        <span class="text-text-color">Java</span>,{' '}
-        <span class="text-text-color">Docker</span> y pipelines de CI/CD. Me
-        interesa el software bien diseñado, explorar lenguajes como{' '}
-        <span class="text-text-color">Go</span> y apoyarme en herramientas de{' '}
-        <span class="text-text-color">IA</span> en el día a día. Entusiasta de{' '}
-        <span class="text-text-color">Linux</span> y de crear proyectos propios:
-        en mi tiempo libre gestiono mi homeserver en{' '}
-        <span class="text-text-color">Proxmox</span> con servicios autoalojados
-        (multimedia, bloqueo de anuncios, VPN y monitorización), domótica y
-        seguridad de red.
-      </p>
+      <div class="max-w-xl space-y-3 text-base leading-relaxed text-text-muted">
+        <p>
+          Actualmente trabajo como <span class="text-text-color">SDET</span>,
+          con frameworks de automatización en{' '}
+          <span class="text-text-color">Java</span>, pipelines de{' '}
+          <span class="text-text-color">Jenkins</span> e imágenes{' '}
+          <span class="text-text-color">Docker</span>. Por mi cuenta creo
+          proyectos con <span class="text-text-color">React</span>,{' '}
+          <span class="text-text-color">Elysia</span> o{' '}
+          <span class="text-text-color">Express</span> y{' '}
+          <span class="text-text-color">PostgreSQL</span>.
+        </p>
+        <p>
+          Uso <span class="text-text-color">IA</span> a diario en mis proyectos
+          y procuro estar al día: trabajo con{' '}
+          <span class="text-text-color">Claude</span>,{' '}
+          <span class="text-text-color">Gemini</span> (Antigravity) y{' '}
+          <span class="text-text-color">OpenCode</span> (con GitHub Copilot), y
+          tengo agentes corriendo 24/7 en mi homeserver (
+          <a
+            href="/blog/agentes-ia-homeserver-proxmox-herdr"
+            class="text-accent underline-offset-4 hover:underline"
+          >
+            así los tengo montados
+          </a>
+          ). Entusiasta de Linux y de aprender nuevas tecnologías, allí alojo
+          también mis propios servicios.
+        </p>
+      </div>
 
       <div class="flex flex-wrap items-center gap-3 pt-2">
         <a
@@ -57,12 +71,6 @@ import Icon from './Icon.astro';
         >
           Contactar
           <Icon name="arrow-right" class="size-4" />
-        </a>
-        <a
-          href="/blog"
-          class="inline-flex items-center gap-2 rounded-xl border border-border-color bg-surface px-5 py-2.5 text-sm font-medium text-text-color transition hover:border-accent/40 hover:bg-surface-2"
-        >
-          Leer el blog
         </a>
         <div class="flex items-center gap-2 sm:ms-1">
           <a
@@ -89,7 +97,7 @@ import Icon from './Icon.astro';
       </div>
     </div>
 
-    <div class="order-1 flex justify-start md:order-2 md:justify-end">
+    <div class="order-1 flex justify-center md:order-2 md:justify-end">
       <div class="relative">
         <div
           class="absolute -inset-3 -z-10 rounded-[2rem] bg-linear-to-tr from-accent/20 via-transparent to-accent-2/20 blur-xl"
@@ -98,6 +106,9 @@ import Icon from './Icon.astro';
         <div class="w-44 overflow-hidden rounded-3xl border border-border-color bg-linear-to-b from-surface to-surface-2 pt-3 shadow-lg sm:w-52 lg:w-60">
           <Image
             src={jorge}
+            width={480}
+            widths={[240, 480]}
+            sizes="(min-width: 1024px) 240px, (min-width: 640px) 208px, 176px"
             class="block h-auto w-full object-contain object-bottom"
             alt="Jorge Balibrea - Imagen de perfil"
             loading="eager"
