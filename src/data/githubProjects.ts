@@ -3,6 +3,8 @@ import type { Github } from '@/interfaces/Github';
 export const githubProjects: Github[] = [
   {
     title: 'Panel 3D',
+    caseUrl: '/repositories/panel-3d',
+    testing: 'Tests unitarios en CI y E2E con Playwright',
     publicUrl: 'https://3d.jbalibrea.dev',
     description:
       'PWA multi-tenant para talleres de impresión 3D: cálculo real de costes de fabricación, inventario de modelos y filamento, presupuestos compartibles con PDF en navegador y cola de producción.',
@@ -19,6 +21,8 @@ export const githubProjects: Github[] = [
   },
   {
     title: 'Reservas & Esperas',
+    inDevelopment: true,
+    testing: 'Tests automatizados en CI',
     publicUrl: 'https://reservas.jbalibrea.dev',
     pinned: true,
     description:
@@ -35,6 +39,8 @@ export const githubProjects: Github[] = [
   },
   {
     title: 'Falta Uno',
+    inDevelopment: true,
+    testing: 'Tests unitarios y de integración en CI, E2E con Playwright',
     publicUrl: 'https://padel-pre.jbalibrea.dev/',
     pinned: true,
     description:
@@ -52,6 +58,8 @@ export const githubProjects: Github[] = [
   },
   {
     title: 'Shortener',
+    inDevelopment: true,
+    testing: 'Tests unitarios y de integración en CI',
     publicUrl: 'https://sh.jbalibrea.dev',
     pinned: true,
     description:
@@ -94,28 +102,8 @@ export const githubProjects: Github[] = [
     repoUrl: 'https://github.com/borjamorenoMurciaeduca/proyecto-final-daw',
     publicUrl: 'https://ideal.jbalibrea.dev',
     description:
-      'Aplicación web para monitorear precios y propiedades de Idealista de forma privada, añadir notas y compartir listados (proyecto final de DAW).',
+      'Aplicación web para monitorear precios y propiedades de Idealista de forma privada, añadir notas y compartir listados (proyecto final de DAW, desarrollado en equipo).',
     tags: ['React', 'Laravel', 'MUI', 'MySQL', 'Clean architecture', 'Python'],
-  },
-  {
-    title: 'TODO CS50',
-    repoUrl: 'https://github.com/jbalibrea1/cs50-project',
-    description:
-      'Aplicación de gestión de tareas construida con Flask, plantillas Jinja y SQLite para el proyecto de CS50.',
-    tags: ['Flask', 'SQLite', 'Bootstrap'],
-  },
-  {
-    title: 'Go Examples',
-    repoUrl: 'https://github.com/jbalibrea1/go',
-    description: 'Colección de ejercicios y pruebas iniciales aprendiendo Go.',
-    tags: ['Go'],
-  },
-  {
-    title: 'Full Stack Open',
-    repoUrl: 'https://github.com/jbalibrea1/fullstackopen',
-    description:
-      'Soluciones a los ejercicios del curso Full Stack Open (React, Node.js, TypeScript, GraphQL y MongoDB).',
-    tags: ['React', 'TypeScript', 'MongoDB', 'Node.js', 'GraphQL', 'Express'],
   },
 ];
 
