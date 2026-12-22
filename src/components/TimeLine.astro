@@ -9,7 +9,7 @@ const experienceData: TimelineItem[] = [
     period: 'Marzo 2025 - Presente',
     title: 'SDET — NTT Data / La Caixa',
     description:
-      'Desarrollo y evolución de frameworks de automatización de pruebas con Java, cubriendo automatización web con Selenium y validación de APIs REST. Integración y mantenimiento de pipelines CI/CD en Jenkins y entornos Docker, además de la generación de reportes personalizados y trazabilidad de ejecuciones.',
+      'Desarrollo y mantenimiento de frameworks de automatización de pruebas en Java que integran otros equipos para ejecutar sus pruebas con Selenium y validar APIs REST, con reporte de resultados (OK/KO) a plataforma. Mantenimiento de pipelines en Jenkins y preparación de imágenes Docker con JDK, adaptadas a las pipelines donde se ejecutan.',
     technologies: [
       'Java',
       'Selenium',
@@ -90,15 +90,10 @@ const educationData: TimelineItem[] = [
     buttonHref:
       'https://studies.cs.helsinki.fi/stats/api/certificate/fullstackopen/en/da07f9fc0b1776ed6ca619e7b88b60a0',
   },
-  {
-    id: 'beginning',
-    period: 'Tiempo atrás…',
-    title: 'El comienzo del viaje',
-    description:
-      'Mi relación con la tecnología empezó mucho antes de escribir mi primera línea de código. Pasé incontables horas montando y desmontando PCs, ajustando configuraciones y rompiendo cosas solo para aprender a arreglarlas, además de años jugando y compitiendo en Counter-Strike. Todo ese tiempo frente a la pantalla despertó un gusanillo que me llevó al CP en Confección y Publicación de Páginas Web, a mis primeras pruebas con WordPress y, finalmente, a dar el salto a HTML, CSS y JavaScript.',
-    technologies: ['HTML', 'CSS', 'JavaScript', 'WordPress'],
-  },
 ];
+
+const beginning =
+  'Mi relación con la tecnología empezó mucho antes de escribir mi primera línea de código. Pasé incontables horas montando y desmontando PCs, ajustando configuraciones y rompiendo cosas solo para aprender a arreglarlas, además de años jugando y compitiendo en Counter-Strike. Todo ese tiempo frente a la pantalla despertó un gusanillo que me llevó al CP en Confección y Publicación de Páginas Web, a mis primeras pruebas con WordPress y, finalmente, a dar el salto a HTML, CSS y JavaScript.';
 ---
 
 <section id="trayectoria" class="reveal scroll-mt-24 space-y-12">
@@ -167,15 +162,8 @@ const educationData: TimelineItem[] = [
       Formación y certificaciones
     </h3>
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-      {educationData.map((item, index) => (
-        <article
-          class={cn(
-            'flex flex-col justify-between rounded-2xl border border-border-color bg-surface/60 p-5 sm:p-6',
-            index === educationData.length - 1 &&
-              educationData.length % 2 === 1 &&
-              'md:col-span-2',
-          )}
-        >
+      {educationData.map((item) => (
+        <article class="flex flex-col justify-between rounded-2xl border border-border-color bg-surface/60 p-5 sm:p-6">
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2">
               <time class="font-mono text-xs tabular-nums text-text-subtle">
@@ -217,5 +205,14 @@ const educationData: TimelineItem[] = [
         </article>
       ))}
     </div>
+  </div>
+
+  <div class="border-t border-border-color/70 pt-8">
+    <h3 class="mb-3 font-mono text-xs uppercase tracking-[0.14em] text-text-subtle">
+      El comienzo del viaje
+    </h3>
+    <p class="max-w-prose text-sm leading-relaxed text-text-muted sm:text-[15px]">
+      {beginning}
+    </p>
   </div>
 </section>

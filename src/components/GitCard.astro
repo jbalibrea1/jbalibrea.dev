@@ -47,6 +47,11 @@ const projects = latest
             )}
           </h3>
           <div class="flex shrink-0 items-center gap-1.5">
+            {repo.inDevelopment && (
+              <span class="rounded-lg border border-border-color/70 bg-surface-2 px-2 py-1 font-mono text-[11px] text-text-muted">
+                En desarrollo
+              </span>
+            )}
             {repo.publicUrl && (
               <a
                 href={repo.publicUrl}
@@ -77,6 +82,22 @@ const projects = latest
         <p class="mt-3 line-clamp-3 text-sm leading-relaxed text-text-muted">
           {repo.description || 'Sin descripción disponible.'}
         </p>
+
+        {repo.testing && (
+          <p class="mt-3 font-mono text-[11px] leading-relaxed text-text-subtle">
+            {repo.testing}
+          </p>
+        )}
+
+        {repo.caseUrl && (
+          <a
+            href={repo.caseUrl}
+            class="mt-3 inline-flex items-center gap-1 text-sm font-medium text-accent underline-offset-4 hover:underline"
+          >
+            <span>Leer el caso</span>
+            <Icon name="arrow-right" class="size-3.5" />
+          </a>
+        )}
       </div>
 
       <div class="relative z-10 mt-5 flex flex-wrap gap-1.5 border-t border-border-color/60 pt-4">
