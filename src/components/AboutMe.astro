@@ -106,6 +106,9 @@ import Icon from './Icon.astro';
         <div class="w-44 overflow-hidden rounded-3xl border border-border-color bg-linear-to-b from-surface to-surface-2 pt-3 shadow-lg sm:w-52 lg:w-60">
           <Image
             src={jorge}
+            width={480}
+            widths={[240, 480]}
+            sizes="(min-width: 1024px) 240px, (min-width: 640px) 208px, 176px"
             class="block h-auto w-full object-contain object-bottom"
             alt="Jorge Balibrea - Imagen de perfil"
             loading="eager"
