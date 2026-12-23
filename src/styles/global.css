@@ -148,7 +148,12 @@
   h4,
   h5,
   h6 {
-    scroll-margin-top: 5.5rem;
+    /* En móvil el menú ocupa dos filas */
+    scroll-margin-top: 8rem;
+
+    @media (width >= 40rem) {
+      scroll-margin-top: 5.5rem;
+    }
   }
 
   blockquote:not([class*='admonition-']) {

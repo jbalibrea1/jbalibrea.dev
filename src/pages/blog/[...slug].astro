@@ -1,6 +1,7 @@
 ---
 import MarkdownPostLayout from '@/layouts/MarkdownPostLayout.astro';
 import TOC from '@components/TOC/TOC.astro';
+import { generateToc } from '@components/TOC/toc';
 import { getCollection, render } from 'astro:content';
 import LinkWithArrow from '@/components/LinkWithArrow.astro';
 export async function getStaticPaths() {
@@ -14,12 +15,14 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content, headings, remarkPluginFrontmatter } = await render(post);
+const hasToc = generateToc(headings).length > 0;
 ---
 
 <MarkdownPostLayout
   post={post}
   remarkPluginFrontmatter={remarkPluginFrontmatter}
+  hasToc={hasToc}
 >
-  {!!headings.length && <TOC {headings} slot="sidebar" />}
+  {hasToc && <TOC {headings} slot="sidebar" />}
   <Content components={{ a: LinkWithArrow }} />
 </MarkdownPostLayout>
