@@ -10,7 +10,7 @@ import { getImage } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 
-const { post, remarkPluginFrontmatter } = Astro.props;
+const { post, remarkPluginFrontmatter, hasToc } = Astro.props;
 const { title, description, image, pubDateTime, modDateTime, tags } = post.data;
 
 // Vista previa (Open Graph): tarjeta 1200x630 generada en `src/pages/og/[slug].png.ts`.
@@ -87,33 +87,59 @@ const nextPost = currPostIdx > 0 ? dataPosts[currPostIdx - 1] : null;
       </div>
 
       <!-- side bar-->
-      <aside
-        class="fixed top-0 left-0 w-3/4 sm:w-2/3 md:w-2/4 lg:w-64 bg-bg-color-2 z-40 overflow-y-auto transform -translate-x-full transition-transform duration-300 lg:sticky lg:top-20 lg:translate-x-0 lg:block h-full lg:h-[calc(95vh-5rem)] lg:bg-transparent lg:shrink-0 py-4 px-2"
-        id="sidebar"
-      >
-        <div class="sidebar-scroll h-full overflow-y-auto">
-          <slot name="sidebar" />
-        </div>
-      </aside>
-      <div
-        id="sidebar-shade"
-        class="fixed top-0 start-0 w-full h-full"
-        style="display:none;background-color:#00000091;z-index:31"
-      ></div>
+      {hasToc && (
+        <>
+          <aside
+            class="fixed top-0 left-0 w-3/4 sm:w-2/3 md:w-2/4 lg:w-64 bg-bg-color-2 z-80 lg:z-40 overflow-y-auto max-lg:invisible max-lg:-translate-x-full transition-[translate,visibility] duration-300 data-[open=true]:visible data-[open=true]:translate-x-0 data-[open=true]:transition-[translate] lg:sticky lg:top-20 h-full lg:h-[calc(95vh-5rem)] lg:bg-transparent lg:shrink-0 py-4 px-2"
+            id="sidebar"
+            data-open="false"
+            aria-label="Tabla de contenidos"
+          >
+            <button
+              id="sidebar-close"
+              type="button"
+              class="lg:hidden absolute top-0.5 right-1 flex size-11 items-center justify-center rounded-full text-text-muted transition-colors hover:text-accent"
+              aria-label="Cerrar tabla de contenidos"
+            >
+              <svg
+                aria-hidden="true"
+                class="size-5"
+                fill="none"
+                focusable="false"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                viewBox="0 0 24 24"
+              >
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+            <div class="sidebar-scroll h-full overflow-y-auto">
+              <slot name="sidebar" />
+            </div>
+          </aside>
+          <div
+            id="sidebar-shade"
+            class="hidden fixed inset-0 z-70 bg-black/55"
+          />
+        </>
+      )}
       <!-- end side bar-->
     </div>
     <PostComment />
     <BlogNavigation prevPost={prevPost} nextPost={nextPost} />
-    <button
-      id="sidebar-btn"
-      type="button"
-      class="lg:hidden fixed bottom-20 right-5 sm:right-8 z-40 flex size-11 items-center justify-center rounded-full border border-border-color bg-surface/90 text-text-color shadow-lg backdrop-blur-md transition-colors hover:border-accent/50 hover:text-accent"
-      aria-label="Abrir tabla de contenidos"
-      aria-controls="sidebar"
-      aria-expanded="false"
-    >
-      ☰
-    </button>
+    {hasToc && (
+      <button
+        id="sidebar-btn"
+        type="button"
+        class="lg:hidden fixed bottom-5 right-5 sm:right-8 z-40 flex size-11 items-center justify-center rounded-full border border-border-color bg-surface/90 text-text-color shadow-lg backdrop-blur-md transition-colors hover:border-accent/50 hover:text-accent"
+        aria-label="Abrir tabla de contenidos"
+        aria-controls="sidebar"
+        aria-expanded="false"
+      >
+        ☰
+      </button>
+    )}
   </main>
   <MediumZoom />
   <ProgressBarBlog />
@@ -126,34 +152,53 @@ const nextPost = currPostIdx > 0 ? dataPosts[currPostIdx - 1] : null;
 </BaseLayout>
 
 <script>
-  const OPEN_CLASS = '-translate-x-full';
-
   const els = () => ({
     sidebar: document.getElementById('sidebar'),
     btn: document.getElementById('sidebar-btn'),
+    closeBtn: document.getElementById('sidebar-close'),
     shade: document.getElementById('sidebar-shade'),
   });
+
+  const isOpen = () => els().sidebar?.dataset.open === 'true';
 
   function setOpen(open: boolean) {
     const { sidebar, btn, shade } = els();
     if (!sidebar || !shade) return;
-    sidebar.classList.toggle(OPEN_CLASS, !open);
+    sidebar.dataset.open = String(open);
     document.body.classList.toggle('no-scroll', open);
-    shade.style.display = open ? 'block' : 'none';
+    shade.classList.toggle('hidden', !open);
     btn?.setAttribute('aria-expanded', String(open));
   }
 
-  const isOpen = () => !els().sidebar?.classList.contains(OPEN_CLASS);
+  function openPanel() {
+    setOpen(true);
+    els().closeBtn?.focus({ preventScroll: true });
+  }
+
+  // Cierre sin elegir sección: el foco vuelve al botón que abrió el panel
+  function dismissPanel() {
+    if (!isOpen()) return;
+    setOpen(false);
+    els().btn?.focus({ preventScroll: true });
+  }
 
   // Este script se carga una sola vez; el sidebar es nuevo en cada navegación
   document.addEventListener('astro:page-load', () => {
-    const { btn, shade } = els();
-    btn?.addEventListener('click', () => setOpen(!isOpen()));
-    shade?.addEventListener('click', () => setOpen(false));
-    if (window.innerWidth >= 1024) setOpen(false);
+    const { sidebar, btn, closeBtn, shade } = els();
+    btn?.addEventListener('click', openPanel);
+    closeBtn?.addEventListener('click', dismissPanel);
+    shade?.addEventListener('click', dismissPanel);
+    sidebar?.addEventListener('click', (event) => {
+      const target = event.target as Element | null;
+      if (isOpen() && target?.closest('a[href^="#"]')) setOpen(false);
+    });
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') dismissPanel();
   });
 
   window.addEventListener('resize', () => {
-    if (window.innerWidth >= 1024) setOpen(false);
+    if (window.innerWidth >= 1024 && isOpen()) setOpen(false);
   });
 </script>
