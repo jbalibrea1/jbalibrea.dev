@@ -1,39 +1,60 @@
 /**
- * Fondo de píxeles que acompaña a la banda sonora de un post.
+ * Trama de cuadrados que acompaña a la banda sonora de un post: en los márgenes
+ * en escritorio y en una franja baja del canvas en pantallas estrechas.
  *
  * El audio suena dentro de un iframe de otro origen, así que no se puede
  * analizar: el movimiento es simulado, no un espectro real.
  */
 
-const FRAME_MS = 1000 / 15;
 const FADE_MS = 700;
-const CELL = 12;
-const GAP = 2;
+/** Velocidad del movimiento (1 = muy pausado) */
+const SPEED = 1.7;
+
+interface FieldLook {
+  frameMs: number;
+  /** Separación entre cuadrados y tamaño máximo de cada uno */
+  pitch: number;
+  maxSize: number;
+  maxAlpha: number;
+}
+
+const MARGINS: FieldLook = {
+  frameMs: 1000 / 24,
+  pitch: 26,
+  maxSize: 13,
+  maxAlpha: 0.28,
+};
+const STRIP: FieldLook = {
+  frameMs: 1000 / 15,
+  pitch: 16,
+  maxSize: 8,
+  maxAlpha: 0.16,
+};
+const MIN_SIZE = 1.5;
+/** Tonos intermedios entre los dos acentos del tema */
+const COLOR_STEPS = 12;
 /** Ancho de `main` (max-w-5xl): ahí no se pinta nada para no estorbar al leer */
 const CONTENT_WIDTH = 1024;
-/** Distancia al contenido en la que el fondo gana toda su intensidad */
-const EDGE_FADE = 96;
-/** Breakpoint `xl`: por debajo no hay márgenes laterales donde pintar */
+/** Breakpoint `xl`: por debajo no hay márgenes y se pinta la franja inferior */
 const DESKTOP_QUERY = '(min-width: 80rem)';
-
-const DITHER = [
-  [0, 8, 2, 10],
-  [12, 4, 14, 6],
-  [3, 11, 1, 9],
-  [15, 7, 13, 5],
-];
 
 export interface SoundtrackField {
   setActive: (active: boolean) => void;
   destroy: () => void;
 }
 
-/** Altura (0..1) de la columna que está en la posición `x` (0..1) */
-function columnHeight(x: number, time: number): number {
-  const swell = 0.5 + 0.5 * Math.sin(x * 9 + time * 1.3);
-  const ripple = 0.5 + 0.5 * Math.sin(x * 31 - time * 3.1);
-  const pulse = 0.5 + 0.5 * Math.sin(time * 4.2 + x * 4);
-  return 0.1 + 0.3 * swell + 0.16 * ripple * pulse;
+function smoothstep(from: number, to: number, value: number): number {
+  const t = Math.max(0, Math.min(1, (value - from) / (to - from)));
+  return t * t * (3 - 2 * t);
+}
+
+/** Ondas lentas superpuestas (0..1): forman manchas orgánicas, sin columnas */
+function flow(x: number, y: number, time: number): number {
+  const bend = Math.sin(y * 0.0045 + time * 0.35) * 1.4;
+  const a = Math.sin(x * 0.009 + bend + time * 0.45);
+  const b = Math.sin(y * 0.0085 - x * 0.004 - time * 0.6);
+  const c = Math.sin((x + y) * 0.006 + time * 0.3 + bend);
+  return 0.5 + (a + b + c) / 6;
 }
 
 export function createSoundtrackField(
@@ -50,48 +71,70 @@ export function createSoundtrackField(
 
   const paint = (time: number) => {
     if (!context) return;
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    // Un píxel por píxel CSS basta: son cuadrados grandes y se ahorra batería
-    if (canvas.width !== width) canvas.width = width;
-    if (canvas.height !== height) canvas.height = height;
+    const strip = !desktop.matches;
+    const { pitch, maxSize, maxAlpha } = strip ? STRIP : MARGINS;
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    // En los márgenes basta un píxel por píxel CSS (menos batería); la franja es
+    // pequeña y sus cuadrados también, así que ahí se pinta con más nitidez
+    const scale = strip ? Math.min(2, window.devicePixelRatio) : 1;
+    const pixelWidth = Math.round(width * scale);
+    const pixelHeight = Math.round(height * scale);
+    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+    context.setTransform(scale, 0, 0, scale, 0, 0);
     context.clearRect(0, 0, width, height);
 
     // Se leen en cada pintado para seguir el cambio de tema
     const styles = getComputedStyle(document.documentElement);
     const accent = `oklch(${styles.getPropertyValue('--theme-accent')})`;
     const accent2 = `oklch(${styles.getPropertyValue('--theme-accent-2')})`;
+    const palette = Array.from({ length: COLOR_STEPS + 1 }, (_, step) => {
+      const share = Math.round((step / COLOR_STEPS) * 100);
+      return `color-mix(in oklab, ${accent} ${share}%, ${accent2})`;
+    });
 
-    const columns = Math.ceil(width / CELL);
-    const rows = Math.ceil(height / CELL);
+    const pulse = 1 + 0.08 * Math.sin(time * 2.4);
+    const draw = (x: number, y: number, wave: number, fade: number) => {
+      const strength = smoothstep(0.3, 0.9, wave) * fade * pulse;
+      const size = maxSize * Math.sqrt(strength);
+      if (size < MIN_SIZE) return;
+      const tone = smoothstep(0.55, 0.92, wave);
+      context.fillStyle = palette[Math.round(tone * COLOR_STEPS)];
+      context.globalAlpha = Math.min(1, 0.3 + strength) * maxAlpha;
+      context.fillRect(x - size / 2, y - size / 2, size, size);
+    };
 
-    for (let column = 0; column < columns; column += 1) {
-      const x = column * CELL;
-      const distance =
-        Math.abs(x + CELL / 2 - width / 2) - (CONTENT_WIDTH + CELL) / 2;
-      if (distance < 0) continue;
-      const dim = Math.min(1, 0.25 + distance / EDGE_FADE);
-      const top = columnHeight(column / columns, time);
+    // Desde el borde hacia el contenido: el límite ondula y se deshace
+    const fadeOut = (distance: number, length: number, wave: number) =>
+      1 - smoothstep(0, length * (0.55 + 0.45 * wave), distance);
 
-      for (let row = 0; row < rows; row += 1) {
-        const level = 1 - row / rows;
-        const threshold = (DITHER[row % 4][column % 4] + 0.5) / 16;
-        const body = level < top ? 1 - level / top : 0;
-        const drift =
-          0.5 +
-          0.25 * Math.sin(column * 0.21 + time * 0.5) +
-          0.25 * Math.sin(row * 0.27 - column * 0.08 - time * 0.4);
+    const margin = (width - CONTENT_WIDTH) / 2;
+    const rows = Math.ceil(height / pitch) + 1;
+    const columns = Math.ceil((strip ? width : margin) / pitch) + 1;
 
-        if (body * 1.15 > threshold) {
-          context.fillStyle = body > 0.55 ? accent : accent2;
-          context.globalAlpha = (0.16 + 0.26 * body) * dim;
-        } else if (drift * drift * 0.4 > threshold) {
-          context.fillStyle = accent2;
-          context.globalAlpha = 0.16 * dim;
-        } else {
+    for (let row = 0; row < rows; row += 1) {
+      // Filas al tresbolillo para que no se lea una cuadrícula
+      const offset = row % 2 === 0 ? 0 : pitch / 2;
+
+      for (let column = 0; column < columns; column += 1) {
+        const inset = column * pitch + offset;
+
+        if (strip) {
+          const rise = row * pitch;
+          // Las ondas se comprimen para que quepan varias en una pantalla estrecha
+          const wave = flow(inset * 2.2, rise * 2.2, time);
+          draw(inset, height - rise, wave, fadeOut(rise, height, wave));
           continue;
         }
-        context.fillRect(x, row * CELL, CELL - GAP, CELL - GAP);
+
+        if (inset + maxSize > margin) break;
+        const y = row * pitch;
+        const vertical = 0.45 + 0.55 * smoothstep(0, height, y);
+        for (const x of [inset, width - inset]) {
+          const wave = flow(x, y, time);
+          draw(x, y, wave, fadeOut(inset, margin, wave) * vertical);
+        }
       }
     }
     context.globalAlpha = 1;
@@ -104,14 +147,15 @@ export function createSoundtrackField(
 
   const tick = (now: number) => {
     frame = window.requestAnimationFrame(tick);
-    if (now - lastPaint < FRAME_MS) return;
+    const { frameMs } = desktop.matches ? MARGINS : STRIP;
+    if (now - lastPaint < frameMs) return;
     lastPaint = now;
-    paint(now / 1000);
+    paint((now / 1000) * SPEED);
   };
 
   const refresh = () => {
     stop();
-    if (canvas.hidden || document.hidden || !desktop.matches) return;
+    if (canvas.hidden || document.hidden) return;
     if (reducedMotion.matches) {
       paint(0);
     } else {
