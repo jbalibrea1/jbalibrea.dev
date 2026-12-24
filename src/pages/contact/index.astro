@@ -1,6 +1,7 @@
 ---
 import Contact from '@components/Contact.tsx';
 import Icon from '@components/Icon.astro';
+import RevealEmail from '@components/RevealEmail.astro';
 import BaseLayout from '@layouts/BaseLayout.astro';
 
 const CONTACT_ENDPOINT = import.meta.env.PUBLIC_CONTACT_ENDPOINT;
@@ -39,13 +40,7 @@ const TURNSTILE_SITE_KEY = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
             <p class="font-mono text-xs uppercase tracking-wider text-text-subtle">
               Correo directo
             </p>
-            <a
-              href="mailto:contact@jbalibrea.dev"
-              class="mt-1 inline-flex items-center gap-1.5 font-medium text-accent transition-colors hover:text-accent-2 hover:underline underline-offset-4"
-            >
-              <span>contact@jbalibrea.dev</span>
-              <Icon name="arrow-up-right" class="size-3.5" />
-            </a>
+            <RevealEmail class="mt-1 inline-flex items-center font-medium text-accent transition-colors hover:text-accent-2 hover:underline underline-offset-4" />
           </div>
           <div class="flex items-center gap-2 pt-2">
             <a

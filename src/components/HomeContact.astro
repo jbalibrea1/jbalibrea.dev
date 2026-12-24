@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import RevealEmail from './RevealEmail.astro';
 ---
 
 <section
@@ -23,12 +24,7 @@ import Icon from './Icon.astro';
         Contactar
         <Icon name="arrow-right" class="size-4" />
       </a>
-      <a
-        href="mailto:contact@jbalibrea.dev"
-        class="font-mono text-xs text-text-muted underline-offset-4 transition-colors hover:text-accent hover:underline"
-      >
-        contact@jbalibrea.dev
-      </a>
+      <RevealEmail class="font-mono text-xs text-text-muted underline-offset-4 transition-colors hover:text-accent hover:underline" />
     </div>
   </div>
 </section>
