@@ -1,0 +1,54 @@
+---
+import { CONTACT_EMAIL } from '@/constants';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+{/* La dirección va partida y se monta al pulsar, para que no la lean los bots */}
+<button
+  type="button"
+  class={className}
+  data-reveal-email
+  data-user={CONTACT_EMAIL.user}
+  data-domain={CONTACT_EMAIL.domain}
+>
+  Mostrar correo
+</button>
+<noscript>
+  <style is:inline>
+    [data-reveal-email] {
+      display: none;
+    }
+  </style>
+  <p class="text-xs text-text-muted">
+    Activa JavaScript para ver el correo, o escríbeme por{' '}
+    <a class="underline" href="https://www.linkedin.com/in/jbalibrea/">
+      LinkedIn
+    </a>{' '}
+    o{' '}
+    <a class="underline" href="https://github.com/jbalibrea1">
+      GitHub
+    </a>
+  </p>
+</noscript>
+
+<script>
+  // Delegado en `document`: sigue funcionando tras cada View Transition
+  document.addEventListener('click', (event) => {
+    const target = event.target as Element | null;
+    const button = target?.closest<HTMLElement>('[data-reveal-email]');
+    if (!button) return;
+
+    const address = [button.dataset.user, button.dataset.domain].join('@');
+    const link = document.createElement('a');
+    link.href = `mailto:${address}`;
+    link.textContent = address;
+    link.className = button.className;
+    button.replaceWith(link);
+    link.focus({ preventScroll: true });
+  });
+</script>

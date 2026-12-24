@@ -25,3 +25,9 @@ export const GISCUS: GiscusConfig = {
   lang: 'es',
   loading: 'lazy',
 };
+
+// Partido a propósito: `RevealEmail.astro` lo une en el navegador
+export const CONTACT_EMAIL = {
+  user: 'hola',
+  domain: 'jbalibrea.dev',
+} as const;

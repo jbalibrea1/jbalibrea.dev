@@ -3,7 +3,7 @@ export interface Env {
   TURNSTILE_SECRET: string;
   CONTACT_TO: string;
   MAIL_FROM: string;
-  REPLY_TO: string;
+  CONTACT_REPLY_TO: string;
   ALLOWED_ORIGINS: string;
   // Binding de rate limiting (ver wrangler.toml). Opcional para poder correr en local.
   RATE_LIMITER?: RateLimit;
@@ -336,7 +336,7 @@ export default {
       await sendMail(env, {
         from: `Jorge Balibrea <${env.MAIL_FROM}>`,
         to: email.trim(),
-        reply_to: env.REPLY_TO,
+        reply_to: env.CONTACT_REPLY_TO,
         subject: 'Gracias por contactar conmigo en jbalibrea.dev',
         text: `Hola ${headerName}, gracias por tu mensaje. Lo he recibido correctamente.`,
         html: confirmationHtml(safeName),
