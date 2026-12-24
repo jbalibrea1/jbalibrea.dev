@@ -1,11 +1,12 @@
 ---
+// En posts con TOC, por debajo de `lg` se coloca encima del botón del TOC
 ---
 
 <button
   type="button"
   aria-label="Volver arriba"
   title="Volver arriba"
-  class="fixed bottom-5 right-5 sm:right-8 z-40 flex size-11 translate-y-20 items-center justify-center rounded-full border border-border-color bg-surface/90 text-text-color shadow-lg backdrop-blur-md opacity-0 transition-all duration-300 hover:border-accent/50 hover:text-accent data-[show=true]:translate-y-0 data-[show=true]:opacity-100 pointer-events-none data-[show=true]:pointer-events-auto"
+  class="fixed bottom-5 right-5 sm:right-8 z-40 flex size-11 translate-y-20 items-center justify-center rounded-full border border-border-color bg-surface/90 text-text-color shadow-lg backdrop-blur-md opacity-0 transition-all duration-300 hover:border-accent/50 hover:text-accent data-[show=true]:translate-y-0 data-[show=true]:opacity-100 pointer-events-none data-[show=true]:pointer-events-auto [body:has(#sidebar-btn)_&]:max-lg:bottom-20 [body:has(#sidebar-btn)_&]:max-lg:data-[show=false]:translate-y-4"
   data-show="false"
   id="to-top-btn"
 >

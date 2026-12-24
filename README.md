@@ -80,14 +80,14 @@ El formulario envía JSON desde el navegador al Cloudflare Worker de `worker/con
 
 ```bash
 cp .env.example .env                                              # variables del sitio
-cp worker/contact/.dev.vars.example worker/contact/.dev.vars      # secretos del worker (rellena RESEND_API_KEY y CONTACT_TO)
+cp worker/contact/.dev.vars.example worker/contact/.dev.vars      # secretos del worker (rellena RESEND_API_KEY, CONTACT_TO y CONTACT_REPLY_TO)
 pnpm --dir worker/contact install
 pnpm --dir worker/contact dev                                     # worker en :8787
 pnpm dev                                                          # sitio en :4321
 ```
 
 - Variables del sitio (públicas, se incrustan en el build): `PUBLIC_CONTACT_ENDPOINT`, `PUBLIC_TURNSTILE_SITE_KEY`.
-- Secretos del worker (`wrangler secret put`): `RESEND_API_KEY`, `TURNSTILE_SECRET`, `CONTACT_TO`.
+- Secretos del worker (`wrangler secret put`): `RESEND_API_KEY`, `TURNSTILE_SECRET`, `CONTACT_TO`, `CONTACT_REPLY_TO`.
 
 ## 🚀 Despliegue
 
