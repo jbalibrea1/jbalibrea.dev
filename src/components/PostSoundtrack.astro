@@ -5,7 +5,6 @@ interface Props {
   artist?: string;
   label?: string;
   defaultVolume?: number;
-  autoplay?: boolean;
 }
 
 const {
@@ -13,8 +12,7 @@ const {
   title,
   artist,
   label = 'Banda sonora del post',
-  defaultVolume = 5,
-  autoplay = true,
+  defaultVolume = 25,
 } = Astro.props;
 
 const initialVolume = Math.max(0, Math.min(100, Math.round(defaultVolume)));
@@ -28,7 +26,6 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
   data-video-id={videoId}
   data-video-title={title}
   data-default-volume={String(initialVolume)}
-  data-autoplay={String(autoplay)}
 >
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <div class="flex min-w-0 items-start gap-3">
@@ -100,6 +97,14 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
     </div>
   </div>
 </aside>
+
+<canvas
+  data-soundtrack-field
+  data-active="false"
+  hidden
+  aria-hidden="true"
+  class="soundtrack-field pointer-events-none fixed inset-x-0 bottom-0 -z-10 h-24 w-full xl:h-full"
+></canvas>
 
 <div
   data-soundtrack-mini
@@ -340,6 +345,11 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
 </div>
 
 <script>
+  import {
+    createSoundtrackField,
+    type SoundtrackField,
+  } from '@utils/soundtrackField';
+
   interface YTPlayer {
     playVideo: () => void;
     pauseVideo: () => void;
@@ -367,7 +377,9 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
     width: string;
     height: string;
     playerVars: {
-      autoplay: 0 | 1;
+      autoplay: 1;
+      loop: 1;
+      playlist: string;
       rel: 0;
       modestbranding: 1;
       playsinline: 1;
@@ -412,6 +424,7 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
   let controller: AbortController | null = null;
   let activePlayer: YTPlayer | null = null;
   let activeMini: HTMLElement | null = null;
+  let activeField: SoundtrackField | null = null;
   let fadeTimer: number | null = null;
   let fallbackTimer: number | null = null;
   let sessionGeneration = 0;
@@ -434,16 +447,12 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
         }
       };
 
-      const existing = document.querySelector<HTMLScriptElement>(
-        'script[src="https://www.youtube.com/iframe_api"]',
-      );
-      if (existing) return;
-
       const script = document.createElement('script');
       script.src = 'https://www.youtube.com/iframe_api';
       script.async = true;
       script.onerror = () => {
         ytApiPromise = null;
+        script.remove();
         reject(new Error('No se pudo cargar la API de YouTube'));
       };
       document.head.appendChild(script);
@@ -463,27 +472,6 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
     }
   }
 
-  function isDismissed(videoId: string): boolean {
-    try {
-      return sessionStorage.getItem(`soundtrack-dismissed:${videoId}`) === '1';
-    } catch {
-      return false;
-    }
-  }
-
-  function setDismissed(videoId: string, dismissed: boolean) {
-    try {
-      const key = `soundtrack-dismissed:${videoId}`;
-      if (dismissed) {
-        sessionStorage.setItem(key, '1');
-      } else {
-        sessionStorage.removeItem(key);
-      }
-    } catch {
-      // sessionStorage no disponible
-    }
-  }
-
   function cleanup() {
     sessionGeneration += 1;
     clearTimers();
@@ -499,6 +487,9 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
       }
       activePlayer = null;
     }
+
+    activeField?.destroy();
+    activeField = null;
 
     if (activeMini) {
       activeMini.hidden = true;
@@ -517,8 +508,7 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
 
     const videoId = card.dataset.videoId;
     const videoTitle = card.dataset.videoTitle ?? 'Banda sonora';
-    const rawVolume = Number(card.dataset.defaultVolume ?? '5');
-    const shouldAutoplay = card.dataset.autoplay !== 'false';
+    const rawVolume = Number(card.dataset.defaultVolume ?? '25');
     if (!videoId) return;
 
     const inlineToggle = card.querySelector<HTMLButtonElement>(
@@ -593,21 +583,25 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
 
     const currentGen = sessionGeneration;
     activeMini = mini;
+    const fieldCanvas = document.querySelector<HTMLCanvasElement>(
+      '[data-soundtrack-field]',
+    );
+    const field = fieldCanvas ? createSoundtrackField(fieldCanvas) : null;
+    activeField = field;
     controller = new AbortController();
     const { signal } = controller;
 
     let currentVolume = Number.isFinite(rawVolume)
       ? Math.max(0, Math.min(100, Math.round(rawVolume)))
-      : 5;
+      : 25;
     let isMuted = false;
     let isPlaying = false;
     let isReady = false;
     let isOpen = false;
     let isPopoverOpen = false;
     let isVideoOpen = false;
-    let needsFadeIn = shouldAutoplay;
+    let needsFadeIn = true;
     let hasError = false;
-    let pendingPlayOnReady = false;
     let initStarted = false;
 
     if (tooltipTitle) tooltipTitle.textContent = videoTitle;
@@ -670,6 +664,7 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
       const volText = mutedVisual ? 'Silenciado' : `${currentVolume} %`;
       mini.dataset.playing = String(isPlaying);
       mini.dataset.muted = String(mutedVisual);
+      field?.setActive(isOpen && isPlaying && !mutedVisual);
 
       let shortStatus = mutedVisual ? 'Silenciado' : 'En pausa';
       if (hasError) {
@@ -706,11 +701,7 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
 
       if (inlineToggle && inlineLabel) {
         inlineToggle.setAttribute('aria-pressed', String(isPlaying));
-        if (!isOpen) {
-          inlineLabel.textContent = 'Abrir minireproductor';
-        } else {
-          inlineLabel.textContent = isPlaying ? 'Pausar' : 'Reproducir';
-        }
+        inlineLabel.textContent = isPlaying ? 'Pausar' : 'Reproducir';
       }
       inlineIconPlay?.classList.toggle('hidden', isPlaying);
       inlineIconPause?.classList.toggle('hidden', !isPlaying);
@@ -748,10 +739,12 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
       }, 100);
     };
 
-    const initPlayer = (attemptAutoplay: boolean) => {
+    // YouTube no se carga hasta que alguien pulsa reproducir
+    const initPlayer = () => {
       if (initStarted) return;
       initStarted = true;
-      needsFadeIn = attemptAutoplay;
+      hasError = false;
+      needsFadeIn = true;
       updateUI();
 
       loadYouTubeApi()
@@ -769,7 +762,10 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
             width: '100%',
             height: '100%',
             playerVars: {
-              autoplay: attemptAutoplay ? 1 : 0,
+              autoplay: 1,
+              // `loop` solo funciona si `playlist` repite el mismo vídeo
+              loop: 1,
+              playlist: videoId,
               rel: 0,
               modestbranding: 1,
               playsinline: 1,
@@ -785,10 +781,7 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
                 isReady = true;
                 setIframeTabIndex(isVideoOpen);
 
-                const shouldStart = attemptAutoplay || pendingPlayOnReady;
-                pendingPlayOnReady = false;
-
-                if (shouldStart) {
+                if (isOpen) {
                   event.target.setVolume(needsFadeIn ? 0 : currentVolume);
                   if (isMuted) {
                     event.target.mute();
@@ -811,13 +804,18 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
                     }
                   }, 1600);
                 } else {
-                  event.target.setVolume(currentVolume);
+                  // Se cerró mientras cargaba
+                  event.target.pauseVideo();
                   updateUI();
                 }
               },
               onStateChange: (event) => {
                 if (currentGen !== sessionGeneration) return;
                 if (event.data === YT_PLAYING) {
+                  if (!isOpen) {
+                    event.target.pauseVideo();
+                    return;
+                  }
                   if (fallbackTimer !== null) {
                     window.clearTimeout(fallbackTimer);
                     fallbackTimer = null;
@@ -855,6 +853,7 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
         .catch(() => {
           if (currentGen !== sessionGeneration) return;
           clearTimers();
+          initStarted = false; // permite reintentarlo
           hasError = true;
           isPlaying = false;
           updateUI();
@@ -862,18 +861,14 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
     };
 
     const togglePlayback = () => {
-      if (!isOpen) {
-        isOpen = true;
-        mini.hidden = false;
-        setDismissed(videoId, false);
-        if (!initStarted) {
-          initPlayer(true);
-          return;
-        }
+      isOpen = true;
+      mini.hidden = false;
+      if (!initStarted) {
+        initPlayer();
+        return;
       }
 
       if (!isReady || !activePlayer) {
-        pendingPlayOnReady = true;
         updateUI();
         return;
       }
@@ -902,7 +897,7 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
           activePlayer.mute();
         } else {
           if (currentVolume === 0) {
-            currentVolume = 5;
+            currentVolume = 25;
             if (miniVolume) miniVolume.value = String(currentVolume);
           }
           activePlayer.setVolume(currentVolume);
@@ -935,10 +930,8 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
       clearTimers();
       isOpen = false;
       isPlaying = false;
-      pendingPlayOnReady = false;
       setPopoverOpen(false);
       setVideoOpen(false);
-      setDismissed(videoId, true);
       if (activePlayer && isReady) {
         try {
           activePlayer.pauseVideo();
@@ -989,20 +982,20 @@ const youtubeUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId
       { signal },
     );
 
-    if (isDismissed(videoId)) {
-      isOpen = false;
-      mini.hidden = true;
-      updateUI();
-    } else {
-      isOpen = true;
-      mini.hidden = false;
-      updateUI();
-      initPlayer(shouldAutoplay);
-    }
+    updateUI();
   });
 </script>
 
 <style>
+  .soundtrack-field {
+    opacity: 0;
+    transition: opacity 0.7s ease;
+  }
+
+  .soundtrack-field[data-active='true'] {
+    opacity: 1;
+  }
+
   .mini-eq-bar {
     display: block;
     width: 2.5px;
