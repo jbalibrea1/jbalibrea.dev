@@ -40,12 +40,20 @@ const toc = generateToc(headings);
     progress: number;
   }
 
+  // Distancia mínima (px) entre la entrada activa y los bordes de la lista
+  const EDGE_MARGIN = 48;
+  // Tiempo durante el que damos por hecho que sigue el scroll suave
+  const SMOOTH_SCROLL_MS = 600;
+
   class TOC extends HTMLElement {
     headings: HTMLElement[] = [];
     tocLinks: TOCLink[] = [];
     headingProgress: Record<string, HeadingProgress> = {};
     private frame = 0;
     private resizeObserver?: ResizeObserver;
+    private scroller: HTMLElement | null = null;
+    private goal = 0;
+    private goalTime = -Infinity;
 
     constructor() {
       super();
@@ -123,17 +131,95 @@ const toc = generateToc(headings);
       });
     };
 
+    // No movemos la lista mientras el lector la está usando
+    private isInUse(scroller: HTMLElement) {
+      const hovered =
+        window.matchMedia('(hover: hover)').matches &&
+        scroller.matches(':hover');
+      const panelOpen =
+        this.closest<HTMLElement>('#sidebar')?.dataset.open === 'true';
+      return (
+        hovered ||
+        panelOpen ||
+        scroller.querySelector(':focus-visible') !== null
+      );
+    }
+
+    // Desplaza solo la lista del TOC para que se vea la sección actual
+    private followActive(smooth: boolean) {
+      const { scroller } = this;
+      if (!scroller || this.isInUse(scroller)) return;
+
+      const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+      if (maxScroll <= 0) return;
+
+      let current = this.tocLinks.filter(
+        ({ slug }) => this.headingProgress[slug]?.inView,
+      );
+      // Sin secciones a la vista (p. ej. en los comentarios): la última leída
+      if (!current.length) {
+        current = this.tocLinks
+          .filter(({ slug }) => this.headingProgress[slug]?.progress === 1)
+          .slice(-1);
+      }
+
+      const now = performance.now();
+      const view =
+        now - this.goalTime < SMOOTH_SCROLL_MS ? this.goal : scroller.scrollTop;
+      const height = scroller.clientHeight;
+      let goal = 0;
+
+      if (current.length) {
+        const offset =
+          scroller.scrollTop - scroller.getBoundingClientRect().top;
+        const first = current[0].element.getBoundingClientRect();
+        const last =
+          current[current.length - 1].element.getBoundingClientRect();
+        const top = first.top + offset;
+        const bottom = last.bottom + offset;
+        const fits = bottom - top <= height - EDGE_MARGIN * 2;
+
+        if (
+          fits &&
+          top >= view + EDGE_MARGIN &&
+          bottom <= view + height - EDGE_MARGIN
+        ) {
+          return;
+        }
+        goal = fits ? (top + bottom - height) / 2 : top - EDGE_MARGIN;
+      }
+
+      goal = Math.max(0, Math.min(maxScroll, goal));
+      if (Math.abs(goal - view) < 2) return;
+
+      const animate =
+        smooth &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.goal = goal;
+      this.goalTime = animate ? now : -Infinity;
+      scroller.scrollTo({
+        top: goal,
+        behavior: animate ? 'smooth' : 'instant',
+      });
+    }
+
     // Recalcula como mucho una vez por frame
     private schedule = () => {
       if (this.frame) return;
       this.frame = requestAnimationFrame(() => {
         this.frame = 0;
         this.updatePositionAndStyle();
+        this.followActive(true);
       });
     };
 
     connectedCallback() {
+      this.scroller = this.closest<HTMLElement>('.sidebar-scroll');
       this.updatePositionAndStyle();
+      this.followActive(false);
+      // Al dejar de usar la lista, vuelve a la sección actual
+      this.scroller?.addEventListener('mouseleave', this.schedule);
+      this.scroller?.addEventListener('focusout', this.schedule);
       window.addEventListener('scroll', this.schedule, { passive: true });
       window.addEventListener('resize', this.schedule);
       // Las imágenes que cargan después cambian la altura del contenido
@@ -148,6 +234,8 @@ const toc = generateToc(headings);
     disconnectedCallback() {
       window.removeEventListener('scroll', this.schedule);
       window.removeEventListener('resize', this.schedule);
+      this.scroller?.removeEventListener('mouseleave', this.schedule);
+      this.scroller?.removeEventListener('focusout', this.schedule);
       this.resizeObserver?.disconnect();
       if (this.frame) cancelAnimationFrame(this.frame);
     }
